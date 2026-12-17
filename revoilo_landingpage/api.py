@@ -14,6 +14,7 @@ PLANS = {"undecided", "basic", "growth", "enterprise"}
 
 MIN_FILL_SECONDS = 3  # humans need longer than this to fill the form
 MAX_EMAILS_PER_HOUR = 50  # email ceiling per site; requests beyond it are kept, not emailed
+MAX_SAVED_PER_HOUR = 500  # hard ceiling per site; beyond it requests are refused
 
 LABELS = {
 	"full_name": "Full name",
@@ -33,12 +34,12 @@ def _clean(value, max_len):
 	return value[:max_len]
 
 
-def _global_cap_reached():
+def _requests_this_hour():
 	key = frappe.cache.make_key("revoilo_landingpage:demo_requests_this_hour")  # per site
 	count = frappe.cache.incrby(key, 1)
 	if count == 1:
 		frappe.cache.expire(key, 3600)
-	return count > MAX_EMAILS_PER_HOUR
+	return count
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -86,8 +87,12 @@ def request_demo(
 		for key, label in LABELS.items()
 	)
 	subject = f"Demo request: {data['company']} ({data['full_name']})"
-	if _global_cap_reached():
-		# Unusual volume: never turn real visitors away, just stop emailing and keep the request.
+	count = _requests_this_hour()
+	if count > MAX_SAVED_PER_HOUR:
+		# Flood: stop writing to the database at all.
+		frappe.throw("Too many requests", frappe.TooManyRequestsError)
+	if count > MAX_EMAILS_PER_HOUR:
+		# Unusual volume: still accept real visitors, just stop emailing and keep the request.
 		_keep_request(data, "Demo request not emailed (hourly email limit reached)")
 		return {"ok": True}
 	try:
