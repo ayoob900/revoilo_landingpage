@@ -67,7 +67,8 @@ app_license = "mit"
 # ----------
 
 # application home page (will override Website Settings)
-# home_page = "login"
+# Arabic landing page (www/ar.html) is the site root; English lives under /en
+home_page = "ar"
 
 # website user home page (by Role)
 # role_home_page = {
