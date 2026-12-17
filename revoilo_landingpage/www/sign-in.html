@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ريفويلو | تسجيل الدخول</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+body{margin:0;background:#FFFFFF}
+a{color:#7357EF;text-decoration:none}a:hover{color:#5135C1}
+</style>
+
+<link rel="alternate" hreflang="ar" href="/sign-in">
+<link rel="alternate" hreflang="en" href="/en/sign-in">
+<link rel="alternate" hreflang="x-default" href="/sign-in">
+<link rel="icon" href="/assets/revoilo_landingpage/images/logo.png">
+</head>
+<body>
+<div dir="rtl" style="font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; color: #202128; background: #FFFFFF; width: 100%">
+<header style="position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,0.95); border-bottom: 1px solid #EEF0F5">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="/" aria-label="ريفويلو، الصفحة الرئيسية"><img src="/assets/revoilo_landingpage/images/logo.png" alt="Revoilo" style="height: 38px; width: auto; display: block"></a>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<a href="/en/sign-in" style="font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #606575; padding: 10px 6px">English</a>
+<a href="/" style="font-size: 15px; font-weight: 600; color: #202128; padding: 10px 16px; border: 1px solid #DDE1EA; border-radius: 8px">الصفحة الرئيسية</a>
+<a href="/#demo" style="font-size: 15px; font-weight: 600; color: #FFFFFF; background: #7357EF; padding: 11px 18px; border-radius: 8px">اطلب عرضًا توضيحيًا</a>
+</div>
+</div>
+</header>
+<main style="background: #F8F9FC; padding: 64px 24px 96px">
+<div style="max-width: 440px; margin: 0 auto; background: #FFFFFF; border: 1px solid #DDE1EA; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.3; font-weight: 700">تسجيل الدخول</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.8; color: #606575">سجّل الدخول بالبريد الإلكتروني وكلمة المرور، وسننقلك إلى مساحة عمل شركتك.</p>
+</div>
+<form id="signIn" style="display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">البريد الإلكتروني<input required type="email" name="email" autocomplete="email" maxlength="140" dir="ltr" style="font: inherit; font-weight: 400; padding: 12px; border: 1px solid #DDE1EA; border-radius: 8px; text-align: right"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">كلمة المرور<input required type="password" name="password" autocomplete="current-password" maxlength="512" dir="ltr" style="font: inherit; font-weight: 400; padding: 12px; border: 1px solid #DDE1EA; border-radius: 8px; text-align: right"></label>
+<p id="signInErr" hidden role="alert" style="margin: 0; font-size: 14px; line-height: 1.7; color: #B42318; background: #FEF3F2; padding: 10px 14px; border-radius: 8px"></p>
+<button type="submit" style="font: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; background: #7357EF; border: 0; padding: 14px; border-radius: 10px; cursor: pointer">تسجيل الدخول</button>
+</form>
+<div id="signInChoose" hidden style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 15px; line-height: 1.8">بريدك مرتبط بأكثر من شركة. اختر الشركة التي تريد الدخول إليها:</p>
+<div id="signInCompanies" style="display: flex; flex-direction: column; gap: 8px"></div>
+<button type="button" id="signInBack" style="align-self: flex-start; font: inherit; font-size: 14px; font-weight: 600; color: #7357EF; background: none; border: 0; padding: 8px 0; cursor: pointer">رجوع</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #606575">ليس لديك حساب؟ <a href="/#demo">اطلب عرضًا توضيحيًا</a></p>
+</div>
+</main>
+<script>{const f=document.getElementById('signIn'),err=document.getElementById('signInErr'),box=document.getElementById('signInChoose'),list=document.getElementById('signInCompanies'),btn=f.querySelector('button[type=submit]'),label=btn.textContent;
+const M={"invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة. بعد عدة محاولات فاشلة، انتظر بضع دقائق.", "unavailable": "تعذّر الوصول إلى مساحة عمل شركتك. حاول مرة أخرى بعد قليل.", "many": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", "fail": "تعذّر تسجيل الدخول الآن. حاول مرة أخرى، أو راسلنا على ayoub.revoilo@gmail.com", "busy": "جارٍ التحقق…", "go": "جارٍ تحويلك…"};
+const show=m=>{err.textContent=m;err.hidden=false};
+async function go(company){err.hidden=true;btn.disabled=true;btn.textContent=M.busy;
+const body=new URLSearchParams({email:f.email.value,password:f.password.value});if(company)body.set('company',company);
+try{const r=await fetch('/api/method/saas_revoilo.api.central_login.login',{method:'POST',body,credentials:'omit',headers:{Accept:'application/json'}});
+const j=await r.json().catch(()=>({})),m=j.message||{};
+if(r.ok&&m.data&&m.data.redirect){btn.textContent=M.go;location.assign(m.data.redirect);return}
+if(r.ok&&m.data&&m.data.choose){list.replaceChildren(...m.data.choose.map(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;
+b.style.cssText='font:inherit;font-size:15px;font-weight:600;text-align:start;color:#202128;background:#FFFFFF;border:1px solid #DDE1EA;border-radius:10px;padding:12px 14px;cursor:pointer';
+b.onclick=()=>{box.hidden=true;f.hidden=false;go(c.company)};return b}));f.hidden=true;box.hidden=false;return}
+show(r.status===401?M.invalid:r.status===503?M.unavailable:r.status===429?M.many:M.fail)}
+catch(e){show(M.fail)}
+finally{btn.disabled=false;if(btn.textContent!==M.go)btn.textContent=label}}
+f.addEventListener('submit',e=>{e.preventDefault();if(f.reportValidity())go()});
+document.getElementById('signInBack').onclick=()=>{box.hidden=true;f.hidden=false;f.password.value='';f.password.focus()};}</script>
+<footer style="border-top: 1px solid #EEF0F5">
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #606575">
+<div style="display: flex; align-items: center; gap: 16px"><img src="/assets/revoilo_landingpage/images/logo.png" alt="Revoilo" style="height: 28px; width: auto"><span>© 2026 ريفويلو. جميع الحقوق محفوظة.</span></div>
+<nav aria-label="روابط التذييل" style="display: flex; gap: 20px; flex-wrap: wrap"><a href="/privacy" style="color: #606575">سياسة الخصوصية</a><a href="/terms" style="color: #606575">الشروط والأحكام</a><a href="mailto:ayoub.revoilo@gmail.com" style="color: #606575">تواصل معنا</a></nav>
+</div>
+</footer>
+</div>
+</body>
+</html>
