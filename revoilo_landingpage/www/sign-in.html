@@ -54,7 +54,7 @@ const M={"invalid": "البريد الإلكتروني أو كلمة المرو�
 const show=m=>{err.textContent=m;err.hidden=false};
 async function go(company){err.hidden=true;btn.disabled=true;btn.textContent=M.busy;
 const body=new URLSearchParams({email:f.email.value,password:f.password.value});if(company)body.set('company',company);
-try{const r=await fetch('/api/method/saas_revoilo.api.central_login.login',{method:'POST',body,credentials:'omit',headers:{Accept:'application/json'}});
+try{const r=await fetch('https://saas.revoilo.com/api/method/saas_revoilo.api.central_login.login',{method:'POST',body,credentials:'omit',headers:{Accept:'application/json'}});
 const j=await r.json().catch(()=>({})),m=j.message||{};
 if(r.ok&&m.data&&m.data.redirect){btn.textContent=M.go;location.assign(m.data.redirect);return}
 if(r.ok&&m.data&&m.data.choose){list.replaceChildren(...m.data.choose.map(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;
