@@ -13,7 +13,7 @@ TEAM_SIZES = {"1-5", "6-20", "20+"}
 PLANS = {"undecided", "basic", "growth", "enterprise"}
 
 MIN_FILL_SECONDS = 3  # humans need longer than this to fill the form
-MAX_PER_HOUR_ALL_IPS = 50  # ceiling across all visitors, so a botnet cannot flood the inbox
+MAX_EMAILS_PER_HOUR = 50  # email ceiling per site; requests beyond it are kept, not emailed
 
 LABELS = {
 	"full_name": "Full name",
@@ -38,7 +38,7 @@ def _global_cap_reached():
 	count = frappe.cache.incrby(key, 1)
 	if count == 1:
 		frappe.cache.expire(key, 3600)
-	return count > MAX_PER_HOUR_ALL_IPS
+	return count > MAX_EMAILS_PER_HOUR
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -79,9 +79,6 @@ def request_demo(
 	if data["plan"] not in PLANS:
 		data["plan"] = "undecided"
 
-	if _global_cap_reached():
-		frappe.throw("Too many requests", frappe.TooManyRequestsError)
-
 	recipients = frappe.conf.get("demo_request_recipients") or DEFAULT_RECIPIENTS
 	rows = "".join(
 		f"<tr><td style='padding:6px 12px;color:#606575'>{label}</td>"
@@ -89,6 +86,10 @@ def request_demo(
 		for key, label in LABELS.items()
 	)
 	subject = f"Demo request: {data['company']} ({data['full_name']})"
+	if _global_cap_reached():
+		# Unusual volume: never turn real visitors away, just stop emailing and keep the request.
+		_keep_request(data, "Demo request not emailed (hourly email limit reached)")
+		return {"ok": True}
 	try:
 		frappe.sendmail(
 			recipients=recipients,
@@ -101,8 +102,13 @@ def request_demo(
 		# and still thank the visitor.
 		frappe.db.rollback()
 		frappe.clear_messages()  # do not leak server setup messages to the visitor
-		frappe.log_error(
-			title=f"Demo request not emailed: {data['company']}"[:140],
-			message=json.dumps(data, ensure_ascii=False, indent=2) + "\n\n" + frappe.get_traceback(),
-		)
+		_keep_request(data, "Demo request not emailed", frappe.get_traceback())
 	return {"ok": True}
+
+
+def _keep_request(data, reason, details=""):
+	"""Save a demo request in the Error Log so it is never lost."""
+	frappe.log_error(
+		title=f"{reason}: {data['company']}"[:140],
+		message=json.dumps(data, ensure_ascii=False, indent=2) + ("\n\n" + details if details else ""),
+	)
