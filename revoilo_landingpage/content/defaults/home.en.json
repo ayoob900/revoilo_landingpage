@@ -1,0 +1,205 @@
+{
+ "meta.title": "Revoilo | Home",
+ "header.home_label": "Revoilo home",
+ "nav.label": "Page sections",
+ "nav.product": "Product",
+ "nav.how": "How it works",
+ "nav.pricing": "Pricing",
+ "nav.faq": "FAQ",
+ "header.lang_switch": "العربية",
+ "header.login": "Log in",
+ "header.demo": "Request a demo",
+ "hero.badge": "The connected commercial platform for B2B",
+ "hero.title": "From first lead.",
+ "hero.accent": "To final signature.",
+ "hero.lead": "Revoilo brings customers, opportunities, pricing, approvals, quotations and contracts into one platform. Your team prices by clear rules, and you see where every deal stands.",
+ "hero.cta_demo": "Request a demo",
+ "hero.cta_plans": "See plans",
+ "hero.note": "In Arabic and English, built for companies in Saudi Arabia.",
+ "hero.image_alt": "Revoilo dashboard showing leads, pricing, quotations and contracts",
+ "how.title": "The whole deal in one connected flow",
+ "how.lead": "Each stage passes its data to the next, so nothing is typed twice.",
+ "how.steps": [
+  {
+   "n": "01",
+   "title": "Lead"
+  },
+  {
+   "n": "02",
+   "title": "Opportunity"
+  },
+  {
+   "n": "03",
+   "title": "Pricing"
+  },
+  {
+   "n": "04",
+   "title": "Approval"
+  },
+  {
+   "n": "05",
+   "title": "Quotation"
+  },
+  {
+   "n": "06",
+   "title": "Contract"
+  }
+ ],
+ "product.title": "Everything your sales team needs",
+ "product.lead": "Clear tools for sales reps. Full control for management.",
+ "product.cards": [
+  {
+   "title": "Customers and opportunities",
+   "text": "Leads, customers, opportunities, activities and follow ups in one record per customer. Each rep sees their own accounts; management sees the full picture."
+  },
+  {
+   "title": "Pricing engine",
+   "text": "Set your rules once: base prices, minimum and maximum limits, and discount rules. Revoilo recommends the right price for every request."
+  },
+  {
+   "title": "Approvals",
+   "text": "Any price outside your limits goes to the right approver with the recommended price, requested price and discount. Every decision is saved with its reason."
+  },
+  {
+   "title": "Quotations and contracts",
+   "text": "Quotations come from the approved price, in your branding, in Arabic or English. Contracts come from your company template; reps only enter the customer details."
+  }
+ ],
+ "product.extras_label": "More capabilities",
+ "product.extras": [
+  "Arabic and English",
+  "Role based permissions",
+  "Excel import",
+  "Management dashboard",
+  "Fully isolated company data"
+ ],
+ "shots.title": "Inside the platform",
+ "shots.lead": "Real Revoilo screens, shown with demo data.",
+ "shots.items": [
+  {
+   "alt": "Services and base prices screen",
+   "title": "Your services and prices in one place",
+   "text": "Define each service with its base price and cost, and pricing follows them."
+  },
+  {
+   "alt": "Quotations list screen",
+   "title": "Every quotation and its status",
+   "text": "Draft, issued, accepted or rejected, with preview, download and full history."
+  }
+ ],
+ "compare.title": "Before and after Revoilo",
+ "compare.lead": "Many sales teams still run on chat messages and Excel sheets.",
+ "compare.before_title": "Today",
+ "compare.before": [
+  "Every rep prices their own way",
+  "Discounts are approved in chat with no record",
+  "Quotations are built by hand in Word or Excel",
+  "Management cannot see where each deal stands"
+ ],
+ "compare.after_title": "With Revoilo",
+ "compare.after": [
+  "Prices follow company rules",
+  "Approvals happen in the platform with a full record",
+  "Quotations are generated and sent to the customer directly",
+  "Every deal and its status on one dashboard"
+ ],
+ "pricing.title": "The right plan. A clearer way forward.",
+ "pricing.note": "Prices in USD per user per month. Upgrade whenever you need to.",
+ "plans.starter.name": "Starter",
+ "plans.starter.desc": "For small teams getting their sales organised",
+ "plans.starter.price": "$16.99",
+ "plans.starter.period": "per user / month",
+ "plans.starter.cta": "Start with Starter",
+ "plans.starter.features": [
+  "Up to 5 users",
+  "Customers, opportunities and follow ups",
+  "Pricing engine with minimum and maximum limits",
+  "Up to 10 pricing rules and 3 custom fields",
+  "One approval step",
+  "Standard quotation template",
+  "Basic dashboard and data export"
+ ],
+ "plans.growth.name": "Growth",
+ "plans.growth.desc": "For companies that want full pricing control",
+ "plans.growth.badge": "Most popular",
+ "plans.growth.price": "$24.99",
+ "plans.growth.period": "per user / month",
+ "plans.growth.cta": "Start with Growth",
+ "plans.growth.features": [
+  "Everything in Starter, plus:",
+  "Up to 20 users",
+  "Up to 50 pricing rules and 15 custom fields",
+  "Up to 3 approval steps and authority policies",
+  "Contracts and e-signature",
+  "Rate card template and full branding",
+  "Excel import and audit log",
+  "Full dashboard"
+ ],
+ "plans.enterprise.name": "Enterprise",
+ "plans.enterprise.desc": "For large teams and custom needs",
+ "plans.enterprise.price": "Custom pricing",
+ "plans.enterprise.period": "",
+ "plans.enterprise.cta": "Contact sales",
+ "plans.enterprise.features": [
+  "Everything in Growth, plus:",
+  "Custom number of users",
+  "Unlimited pricing rules and custom fields",
+  "Unlimited approval steps",
+  "Multiple custom quotation and contract templates"
+ ],
+ "faq.title": "Before you subscribe.",
+ "faq.items": [
+  {
+   "q": "What is Revoilo?",
+   "a": "A commercial platform for companies that sell to other businesses. It brings customers, pricing, approvals, quotations and contracts into one system."
+  },
+  {
+   "q": "Does it fit our industry?",
+   "a": "It fits any company selling products or services to other businesses. Services, pricing rules and templates are set up around how you work."
+  },
+  {
+   "q": "How do we get started?",
+   "a": "Request a demo. Our team will set up your company account, your services and prices, and then you invite your team."
+  },
+  {
+   "q": "Is our data secure?",
+   "a": "Every company has its own isolated workspace, and each employee sees only what their permissions allow."
+  },
+  {
+   "q": "Can we change plans later?",
+   "a": "Yes. Upgrade whenever you need to, and your data stays as it is."
+  }
+ ],
+ "demo.title": "Ready to organise your sales?",
+ "demo.lead": "Share your details and we will show you Revoilo on a real scenario from your business.",
+ "form.name": "Full name",
+ "form.company": "Company name",
+ "form.email": "Work email",
+ "form.phone": "Mobile number",
+ "form.phone_placeholder": "+966",
+ "form.team_size": "Sales team size",
+ "form.team_1_5": "1 to 5",
+ "form.team_6_20": "6 to 20",
+ "form.team_21": "More than 20",
+ "form.plan": "Plan of interest",
+ "form.plan_undecided": "Not sure yet",
+ "form.plan_starter": "Starter",
+ "form.plan_growth": "Growth",
+ "form.plan_enterprise": "Enterprise",
+ "form.submit": "Send request",
+ "form.consent": "By sending this request you agree to our",
+ "form.consent_link": "Privacy Policy",
+ "demo.ok_title": "Thank you. We received your request.",
+ "demo.ok_text": "Our sales team will contact you soon to schedule your demo.",
+ "demo.again": "Send another request",
+ "footer.copyright": "© 2026 Revoilo. All rights reserved.",
+ "footer.label": "Footer links",
+ "footer.privacy": "Privacy Policy",
+ "footer.terms": "Terms of Service",
+ "footer.contact": "Contact",
+ "footer.lang_switch": "العربية",
+ "demo.msg_busy": "Sending…",
+ "demo.msg_fail": "We could not send your request. Please try again, or email ayoub.revoilo@gmail.com",
+ "demo.msg_many": "Too many requests. Please try again in an hour, or email ayoub.revoilo@gmail.com",
+ "nav.menu": "Menu"
+}

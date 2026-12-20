@@ -1,0 +1,60 @@
+{
+ "meta.title": "Revoilo | Terms of Service",
+ "header.home_label": "Revoilo home",
+ "header.lang_switch": "العربية",
+ "header.home": "Home",
+ "header.demo": "Request a demo",
+ "hero.title": "Terms of Service",
+ "hero.lead": "These terms govern your use of the Revoilo website and platform.",
+ "updated_label": "Last updated",
+ "toc.label": "Contents",
+ "toc.title": "Contents",
+ "sections": [
+  {
+   "title": "Accepting these terms",
+   "body": "By using the Revoilo website or platform you agree to these terms. If you use them for a company, you confirm you are authorised to do so."
+  },
+  {
+   "title": "The service",
+   "body": "Revoilo is a cloud platform for commercial work: customers, pricing, approvals, quotations and contracts, depending on your plan."
+  },
+  {
+   "title": "Accounts and users",
+   "body": "Your company is responsible for its users, their permissions and keeping login details confidential."
+  },
+  {
+   "title": "Subscription and payment",
+   "body": "Fees are charged per user according to the plan and billing cycle agreed. A subscription is activated after approval by the Revoilo team."
+  },
+  {
+   "title": "Customer data",
+   "body": "Your company data remains yours. We process it only to provide the service, as described in the Privacy Policy."
+  },
+  {
+   "title": "Acceptable use",
+   "body": "You may not use the platform for unlawful purposes, try to access other companies’ data, or disrupt the service."
+  },
+  {
+   "title": "Limitation of liability",
+   "body": "We provide the service with reasonable care. Liability is set out in the subscription agreement."
+  },
+  {
+   "title": "Termination",
+   "body": "Either party may end the subscription under the agreement. You can export your data before termination."
+  },
+  {
+   "title": "Governing law",
+   "body": "These terms are governed by the laws of the Kingdom of Saudi Arabia."
+  },
+  {
+   "title": "Contact us",
+   "body": "For any question about these terms, email us at ayoub.revoilo@gmail.com."
+  }
+ ],
+ "footer.copyright": "© 2026 Revoilo. All rights reserved.",
+ "footer.label": "Footer links",
+ "footer.privacy": "Privacy Policy",
+ "footer.terms": "Terms of Service",
+ "footer.contact": "Contact",
+ "footer.lang_switch": "العربية"
+}

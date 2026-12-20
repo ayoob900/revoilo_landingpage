@@ -1,0 +1,52 @@
+{
+ "meta.title": "Revoilo | Privacy Policy",
+ "header.home_label": "Revoilo home",
+ "header.lang_switch": "العربية",
+ "header.home": "Home",
+ "header.demo": "Request a demo",
+ "hero.title": "Privacy Policy",
+ "hero.lead": "This policy explains what data Revoilo collects, how we use and protect it, and your rights.",
+ "updated_label": "Last updated",
+ "toc.label": "Contents",
+ "toc.title": "Contents",
+ "sections": [
+  {
+   "title": "Data we collect",
+   "body": "When you request a demo: your name, company name, email, mobile number, sales team size and plan of interest.\n\nWhen you use the platform: your account details and the usage data needed to run and improve the service."
+  },
+  {
+   "title": "How we use data",
+   "body": "We use your data to reply to your request, provide the service, support your account and improve the platform. We do not sell your data."
+  },
+  {
+   "title": "Your company data in the platform",
+   "body": "Data your company enters in Revoilo remains yours. It is kept in an isolated workspace and only authorised users can access it."
+  },
+  {
+   "title": "Sharing data",
+   "body": "We share data only with the hosting and email providers we rely on, only as far as needed to provide the service, or when required by law."
+  },
+  {
+   "title": "Storage and protection",
+   "body": "We apply technical and administrative controls to protect data, and keep it only as long as needed or as required by law."
+  },
+  {
+   "title": "Your rights",
+   "body": "Under the Saudi Personal Data Protection Law, you can ask to access, correct or delete your personal data."
+  },
+  {
+   "title": "Cookies",
+   "body": "The site uses cookies to measure visits and improve your experience. You can control them in your browser or through the cookie notice."
+  },
+  {
+   "title": "Contact us",
+   "body": "For any privacy question, email us at ayoub.revoilo@gmail.com."
+  }
+ ],
+ "footer.copyright": "© 2026 Revoilo. All rights reserved.",
+ "footer.label": "Footer links",
+ "footer.privacy": "Privacy Policy",
+ "footer.terms": "Terms of Service",
+ "footer.contact": "Contact",
+ "footer.lang_switch": "العربية"
+}
