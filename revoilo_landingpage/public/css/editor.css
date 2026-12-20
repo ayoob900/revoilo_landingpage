@@ -1,0 +1,51 @@
+/* In-page editor (loaded only for signed-in system users). */
+#lp-editor-bar {
+  position: fixed; z-index: 50; bottom: 16px; inset-inline-start: 16px;
+  max-width: calc(100vw - 32px); box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px; background: #202128; color: #FFFFFF; border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(32, 33, 40, 0.3);
+  font: 600 14px/1.3 'IBM Plex Sans Arabic', Inter, system-ui, sans-serif;
+}
+#lp-editor-bar button {
+  font: inherit; color: #FFFFFF; background: #3A3C47; border: 0; border-radius: 8px;
+  padding: 9px 14px; cursor: pointer;
+}
+#lp-editor-bar button[data-act="edit"], #lp-editor-bar button[data-act="save"] { background: #7357EF; }
+#lp-editor-bar button:disabled { opacity: 0.6; cursor: wait; }
+#lp-editor-msg { font-weight: 500; max-width: 420px; }
+#lp-editor-msg.lp-ed-error { color: #FFB4AB; }
+
+#lp-editor-panel {
+  position: fixed; z-index: 50; bottom: 84px; inset-inline-start: 16px;
+  width: 420px; max-width: calc(100vw - 32px); max-height: 60vh; overflow: auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px; padding: 16px;
+  background: #FFFFFF; color: #202128; border: 1px solid #DDE1EA; border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(32, 33, 40, 0.2);
+  font: 500 13px/1.4 'IBM Plex Sans Arabic', Inter, system-ui, sans-serif;
+}
+#lp-editor-panel .lp-ed-title { margin: 0; font-weight: 700; }
+#lp-editor-panel label { display: flex; flex-direction: column; gap: 4px; }
+#lp-editor-panel span { color: #606575; font-family: Inter, monospace; font-size: 12px; }
+#lp-editor-panel input { font: inherit; padding: 8px 10px; border: 1px solid #DDE1EA; border-radius: 6px; }
+
+.lp-editing [contenteditable] {
+  outline: 1px dashed rgba(115, 87, 239, 0.55); outline-offset: 3px; cursor: text; min-width: 1em;
+}
+.lp-editing [contenteditable]:hover, .lp-editing [contenteditable]:focus {
+  outline: 2px solid #7357EF; background: rgba(115, 87, 239, 0.06);
+}
+.lp-editing [data-item] { position: relative; }
+.lp-editing [data-empty]:empty::before { content: '…'; color: #A0A4B0; }
+
+.lp-ed-remove {
+  position: absolute; top: -10px; inset-inline-end: -10px; z-index: 2;
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: #B42318; color: #FFFFFF; font: 700 15px/24px Inter, sans-serif; cursor: pointer;
+}
+.lp-ed-add {
+  display: inline-block; margin: 10px 0; padding: 6px 12px; cursor: pointer;
+  font: 600 13px Inter, 'IBM Plex Sans Arabic', sans-serif;
+  color: #5135C1; background: #F0ECFF; border: 1px dashed #7357EF; border-radius: 8px;
+}
+body.lp-collecting .lp-ed-remove, body.lp-collecting .lp-ed-add { display: none; }
