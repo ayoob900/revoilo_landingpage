@@ -34,6 +34,7 @@ def _email(tag):
 def _cleanup():
 	"""`request_demo` commits, so rollback alone can't undo what the tests create."""
 	for name in frappe.get_all("Lead", {"email_id": ("like", f"%{TEST_EMAIL_DOMAIN}")}, pluck="name"):
+		frappe.db.delete("Comment", {"reference_doctype": "Lead", "reference_name": name})
 		frappe.delete_doc("Lead", name, force=True, ignore_permissions=True)
 	frappe.db.delete("Error Log", {"method": ("like", "Demo request not saved as Lead: %")})
 	frappe.db.commit()
@@ -71,14 +72,27 @@ class TestSaveRequest(LeadTestCase):
 		for text in ("21+", "starter", "ar"):
 			self.assertIn(text, notes[0])
 
-	def test_repeat_email_adds_note(self):
+	def test_repeat_email_adds_comment_without_changing_lead(self):
 		first = leads.save_request(dict(self.request))
+		modified = frappe.db.get_value("Lead", first, "modified")
 		second = leads.save_request(dict(self.request, plan="growth"))
 		self.assertEqual(first, second)
 		self.assertEqual(frappe.db.count("Lead", {"email_id": self.request["email"]}), 1)
-		notes = _notes(first)
-		self.assertEqual(len(notes), 2)
-		self.assertIn("growth", notes[1])
+		self.assertEqual(len(_notes(first)), 1)
+		self.assertEqual(frappe.db.get_value("Lead", first, "modified"), modified)
+		comments = frappe.get_all(
+			"Comment",
+			{"reference_doctype": "Lead", "reference_name": first, "comment_type": "Comment"},
+			pluck="content",
+		)
+		self.assertEqual(len(comments), 1)
+		self.assertIn("growth", comments[0])
+
+	def test_note_escapes_visitor_text(self):
+		name = leads.save_request(dict(self.request, company='<img src=x onerror="alert(1)">'))
+		note = _notes(name)[0]
+		self.assertNotIn("<img", note)
+		self.assertIn("&lt;img", note)
 
 	def test_single_word_name(self):
 		name = leads.save_request(dict(self.request, full_name="Ahmad"))
