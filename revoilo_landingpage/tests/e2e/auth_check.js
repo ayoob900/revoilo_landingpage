@@ -1,9 +1,8 @@
 // Browser checks for the Revoilo sign-in pages (see auth_checklist.md). Run with Playwright's browser_run_code.
-// Replace __EMAIL__, __PASSWORD__ and __KEY__ with the values auth_setup.setup() prints.
+// Replace __EMAIL__ and __PASSWORD__ with the values auth_setup.setup() prints.
 async (page) => {
   const BASE = 'http://admin.localhost:8070';
-  const EMAIL = '__EMAIL__', PASSWORD = '__PASSWORD__', KEY = '__KEY__';
-  const NEW_PASSWORD = PASSWORD + 'Nw2';
+  const EMAIL = '__EMAIL__', PASSWORD = '__PASSWORD__';
   const SHOTS = 'docs/client/2026-12-20';
   const results = [];
   const check = (name, ok, detail = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`);
@@ -65,85 +64,34 @@ async (page) => {
     check('4 outside redirect ignored', first4.startsWith(BASE) && outside.length === 0, first4);
     await ctx.close(); open.pop();
 
-    // 5. #signup → demo form.
+    // 5. Sign-in only: #forgot and #signup show the sign-in form; /update-password goes to /login.
     ({ctx, p} = await fresh()); open.push(ctx);
-    await p.goto(BASE + '/login#signup');
-    await p.waitForURL(u => u.hash === '#demo');
-    check('5 signup goes to demo form', new URL(p.url()).pathname === '/' && new URL(p.url()).hash === '#demo', p.url());
+    const only = [];
+    for (const path of ['/login#forgot', '/login#signup', '/update-password?key=x']) {
+      await p.goto(BASE + path, {waitUntil: 'load'});
+      only.push(new URL(p.url()).pathname === '/login' && await p.locator('#login-form').isVisible()
+        && (await p.locator('[data-view="forgot"], a[href*="forgot"], a[href*="signup"]').count()) === 0);
+    }
+    check('5 sign-in only', only.every(Boolean), only.join(','));
 
-    // 6. Reset link: mismatch, then set a new password, then sign in with it; the link can't be reused.
-    await p.goto(BASE + '/update-password?key=' + KEY, {waitUntil: 'load'});
-    const brand6 = await branded(p);
-    await p.fill('#pw-new', NEW_PASSWORD); await p.fill('#pw-confirm', NEW_PASSWORD + 'x');
-    await p.click('#pw-form button[type=submit]');
-    const mm = await msg(p);
-    await p.screenshot({path: `${SHOTS}/auth-update-password-ar.png`});
-    await p.fill('#pw-confirm', NEW_PASSWORD);
-    const nav6 = p.waitForNavigation({waitUntil: 'load'});
-    await p.click('#pw-form button[type=submit]');
-    await p.waitForSelector('#pw-msg.au-ok');
-    const ok6 = await msg(p);
-    await nav6;
-    await ctx.close(); open.pop();
-    ({ctx, p} = await fresh()); open.push(ctx);
-    await p.goto(BASE + '/login', {waitUntil: 'load'});
-    const nav6b = p.waitForRequest(r => r.isNavigationRequest() && !r.url().includes('/login'));
-    await signIn(p, NEW_PASSWORD);
-    await nav6b;
-    const user6 = decodeURIComponent(((await ctx.cookies(BASE)).find(c => c.name === 'user_id') || {}).value || '');
-    check('6 reset link sets password', brand6 && mm === 'كلمتا المرور غير متطابقتين.' && ok6.startsWith('تم حفظ') && user6 === EMAIL, `${mm} / ${ok6} / ${user6}`);
-
-    // 7. Signed in: change password (wrong current password first).
-    await p.goto(BASE + '/update-password?lang=en', {waitUntil: 'load'});
-    const hasOld = await p.locator('#pw-old').count();
-    await p.fill('#pw-old', 'not-my-password'); await p.fill('#pw-new', PASSWORD); await p.fill('#pw-confirm', PASSWORD);
-    await p.click('#pw-form button[type=submit]');
-    await p.waitForSelector('#pw-msg.au-error');
-    const wrong7 = await msg(p);
-    await p.fill('#pw-old', NEW_PASSWORD);
-    await p.click('#pw-form button[type=submit]');
-    await p.waitForSelector('#pw-msg.au-ok');
-    const ok7 = await msg(p);
-    check('7 change password signed in', hasOld === 1 && wrong7 === 'Your current password is incorrect.' && ok7.startsWith('Your new password'), `${wrong7} / ${ok7}`);
-    await ctx.close(); open.pop();
-
-    // 8. The used reset link is refused, with a way to ask for a new one.
-    ({ctx, p} = await fresh()); open.push(ctx);
-    await p.goto(BASE + '/update-password?key=' + KEY, {waitUntil: 'load'});
-    await p.fill('#pw-new', NEW_PASSWORD + '9'); await p.fill('#pw-confirm', NEW_PASSWORD + '9');
-    await p.click('#pw-form button[type=submit]');
-    await p.waitForSelector('#pw-msg.au-error');
-    const used = await msg(p);
-    const linkShown = await p.locator('#pw-new-link').isVisible();
-    check('8 used link refused', used.startsWith('رابط إعادة التعيين') && linkShown, used);
-
-    // 9. Forgot password: neutral message (an address with no account).
-    await p.goto(BASE + '/login#forgot', {waitUntil: 'load'});
-    await p.fill('#forgot-email', 'nobody-lp@example.com');
-    await p.click('#forgot-form button[type=submit]');
-    await p.waitForSelector('#forgot-msg.au-ok');
-    const m9 = await msg(p);
-    await p.screenshot({path: `${SHOTS}/auth-forgot-ar.png`});
-    check('9 forgot password', m9.startsWith('إذا كان هذا البريد مسجلًا'), m9);
-
-    // 10. 404 in both languages.
+    // 6. 404 in both languages.
     const r10 = await p.goto(BASE + '/no-such-page-lp', {waitUntil: 'load'});
     const ar10 = r10.status() === 404 && await branded(p) && (await p.locator('h1').innerText()) === 'الصفحة غير موجودة';
     await p.screenshot({path: `${SHOTS}/auth-404-ar.png`});
     const r10b = await p.goto(BASE + '/en/no-such-page-lp', {waitUntil: 'load'});
     const en10 = r10b.status() === 404 && (await p.locator('h1').innerText()) === 'Page not found';
-    check('10 404 pages', ar10 && en10, `ar=${ar10} en=${en10}`);
+    check('6 404 pages', ar10 && en10, `ar=${ar10} en=${en10}`);
     await ctx.close(); open.pop();
 
-    // 11. Phone width: nothing wider than the screen.
+    // 7. Phone width: nothing wider than the screen.
     ({ctx, p} = await fresh(375)); open.push(ctx);
     const widths = [];
-    for (const path of ['/login', '/login?lang=en', '/update-password?key=x', '/no-such-page-lp']) {
+    for (const path of ['/login', '/login?lang=en', '/no-such-page-lp']) {
       await p.goto(BASE + path, {waitUntil: 'load'});
       widths.push(await p.evaluate(() => document.documentElement.scrollWidth));
       if (path === '/login') await p.screenshot({path: `${SHOTS}/auth-login-ar-375.png`});
     }
-    check('11 phone width 375', widths.every(w => w === 375), widths.join(','));
+    check('7 phone width 375', widths.every(w => w === 375), widths.join(','));
   } catch (e) {
     check('script', false, String(e).slice(0, 300));
   } finally {

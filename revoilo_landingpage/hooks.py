@@ -235,6 +235,9 @@ after_migrate = "revoilo_landingpage.install.after_migrate"
 # before_request = ["revoilo_landingpage.utils.before_request"]
 after_request = ["revoilo_landingpage.cache_headers.after_request"]
 
+# Sign-in only on revoilo.com: no password page. Without this, Frappe's own /update-password would show.
+website_redirects = [{"source": "/update-password", "target": "/login", "redirect_http_status": 302}]
+
 # Job Events
 # ----------
 # before_job = ["revoilo_landingpage.utils.before_job"]

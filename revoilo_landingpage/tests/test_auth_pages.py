@@ -66,23 +66,13 @@ class TestLoginPage(AuthPageCase):
 		self.assertNotIn("/login", headers.get("Location"))
 
 
-class TestPasswordAnd404Pages(AuthPageCase):
-	def test_update_password_with_key(self):
-		status, html, _ = _page("/update-password", "key=abc")
-		self.assertEqual(status, 200)
-		self.assertRevoiloOnly(html)
-		self.assertIn('name="new_password"', html)
-		self.assertIn('name="confirm_password"', html)
-		self.assertNotIn('name="old_password"', html)
-		self.assertIn('"abc"', html)  # the key, passed to the page script as JSON
-		self.assertNotIn("#forgot", html)  # no forgot-password page to send people to
-
-	def test_update_password_signed_in(self):
-		status, html, _ = _page("/update-password", "lang=en", user="Administrator")
-		self.assertEqual(status, 200)
-		self.assertIn('lang="en"', html)
-		self.assertRevoiloOnly(html)
-		self.assertIn('name="old_password"', html)
+class TestPasswordAnd404(AuthPageCase):
+	def test_update_password_goes_to_login(self):
+		# Sign-in only (user's decision): no password page, and Frappe's must not show either.
+		for query, user in (("key=abc", "Guest"), ("", "Guest")):
+			status, _, headers = _page("/update-password", query, user=user)
+			self.assertIn(status, (301, 302, 303, 307, 308))
+			self.assertTrue(headers.get("Location", "").endswith("/login"), headers.get("Location"))
 
 	def test_404_is_revoilo(self):
 		status, html, _ = _page("/no-such-page-xyz")

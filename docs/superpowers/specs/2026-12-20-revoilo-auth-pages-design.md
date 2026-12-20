@@ -91,3 +91,10 @@ The sign-in page has **no forgot-password and no sign-up**: `/login` only signs 
 code step if 2FA is on). `/update-password` stays, for reset links an administrator sends and for changing a
 password while signed in; a bad or used link tells the person to ask an administrator for a new one. This
 replaces the "Forgot password" goal and the "Sign-up → `/#demo`" decision above.
+
+## Second change (user, 20 Dec 2026): sign-in only
+
+No password page either: `/update-password` redirects (302) to `/login`, so Frappe's own page never shows.
+Reset links Frappe emails therefore lead to the sign-in page; an administrator sets passwords in the admin area
+(User → Set New Password). An expired password tells the person to ask an administrator. Revoilo pages left:
+`/login` (with the two-factor code step) and the 404 page.

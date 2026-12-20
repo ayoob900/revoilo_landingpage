@@ -58,7 +58,7 @@
         return;
       }
       if (d.message === 'Logged In') { AU.say(msgEl, T.signed_in, true); go(REDIRECT || d.home_page); return; }
-      if (d.message === 'Password Reset') { AU.say(msgEl, T.expired, true); return; }
+      if (d.message === 'Password Reset') { AU.say(msgEl, T.expired); return; }
       if (d.message === 'No App') { go(AU.safePath(d.redirect_to) || REDIRECT || d.home_page); return; }
       AU.say(msgEl, T.error); return;
     }
