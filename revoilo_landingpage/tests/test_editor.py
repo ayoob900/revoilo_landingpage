@@ -108,4 +108,53 @@ class TestEditor(IntegrationTestCase):
 	def test_save_clears_page_cache(self):
 		frappe.cache.set_value("website_page::ar", {"en": "old"})
 		self._save(content={"hero.title": "جديد"})
+		frappe.db.after_commit.run()  # cleared once the save is committed, so no request re-caches old text
 		self.assertIsNone(frappe.cache.get_value("website_page::ar"))
+
+
+class TestDeskEdits(IntegrationTestCase):
+	"""Both doctypes can also be edited in the desk: same checks, and the page cache is cleared."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		_reset()
+
+	def tearDown(self):
+		_reset()
+
+	def test_settings_reject_unsafe_urls(self):
+		bad = [
+			("linkedin_url", "javascript:alert(1)"),
+			("x_url", 'https://x.com/a" onmouseover="alert(1)'),
+			("instagram_url", "https://evil.com/a"),
+			("tiktok_url", "https://www.tiktok.com/@a b"),
+		]
+		for field, url in bad:
+			settings = frappe.get_single(store.SETTINGS)
+			settings.set(field, url)
+			with self.assertRaises(frappe.ValidationError, msg=url):
+				settings.save()
+
+	def test_settings_accept_good_urls(self):
+		settings = frappe.get_single(store.SETTINGS)
+		settings.linkedin_url = LINKEDIN
+		settings.save()
+		self.assertEqual(store.social_links()["linkedin"], LINKEDIN)
+
+	def test_website_content_desk_edit_is_validated(self):
+		doc = frappe.new_doc("Website Content")
+		doc.page, doc.lang = "home", "ar"
+		doc.content = json.dumps({"plans.starter.price": ""})
+		with self.assertRaises(frappe.ValidationError):
+			doc.insert()
+
+	def test_desk_save_clears_cache_after_commit(self):
+		for save in (
+			lambda: store.save_content("home", "ar", {"hero.title": "X"}),
+			lambda: frappe.get_single(store.SETTINGS).save(),
+		):
+			frappe.cache.set_value("website_page::ar", {"ar": "old"})
+			save()
+			self.assertIsNotNone(frappe.cache.get_value("website_page::ar"), "cleared before commit")
+			frappe.db.after_commit.run()
+			self.assertIsNone(frappe.cache.get_value("website_page::ar"))

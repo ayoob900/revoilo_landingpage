@@ -69,7 +69,7 @@ def page_context(context, page: str, lang: str) -> None:
 				"sign_in": _url(lang, "sign-in"),
 				"demo": "#demo" if page == "home" else _url(lang, "home") + "#demo",
 			},
-			"social": store.social_links(),
+			"social": {k: escape(v) for k, v in store.social_links().items()},
 			"social_labels": SOCIAL_LABELS,
 			"contact_email": CONTACT_EMAIL,
 			"shot_images": SHOT_IMAGES,

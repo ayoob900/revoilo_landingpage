@@ -38,14 +38,17 @@ class TestStore(IntegrationTestCase):
 		self.assertEqual(store.get_content("home", "en")["hero.title"], "From first lead.")
 
 	def test_unknown_and_stale_keys(self):
-		frappe.get_doc(
+		# A record saved by an older release: written directly, as later validation would refuse it.
+		doc = frappe.get_doc(
 			{
 				"doctype": "Website Content",
 				"page": "home",
 				"lang": "ar",
 				"content": json.dumps({"gone.key": "x", "faq.items": "not a list"}),
 			}
-		).insert()
+		)
+		doc.name = "home-ar"
+		doc.db_insert()
 		content = store.get_content("home", "ar")
 		self.assertNotIn("gone.key", content)
 		self.assertEqual(content["faq.items"], store.defaults("home", "ar")["faq.items"])

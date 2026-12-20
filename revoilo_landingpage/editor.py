@@ -1,23 +1,12 @@
 """Load and save page text for the in-page editor. System Managers only."""
 
 import json
-from urllib.parse import urlsplit
-
 import frappe
 from frappe.sessions import get_csrf_token
-from frappe.website.utils import clear_cache
 
 from revoilo_landingpage.content import store
 
 EDITOR_ROLE = "System Manager"
-
-SOCIAL_HOSTS = {
-	"linkedin": ("linkedin.com",),
-	"x": ("x.com", "twitter.com"),
-	"instagram": ("instagram.com",),
-	"tiktok": ("tiktok.com",),
-}
-
 
 def _json(value, what: str):
 	if value in (None, ""):
@@ -32,22 +21,7 @@ def _json(value, what: str):
 
 
 def _clean_social(social: dict) -> dict:
-	cleaned = {}
-	for key, url in social.items():
-		if key not in SOCIAL_HOSTS:
-			frappe.throw(f"Unknown link: {key}", frappe.ValidationError)
-		url = (url or "").strip() if isinstance(url, str) else None
-		if url is None:
-			frappe.throw(f"{key} link must be text", frappe.ValidationError)
-		if url:
-			parts = urlsplit(url)
-			host = (parts.hostname or "").lower()
-			ok = parts.scheme == "https" and any(host == h or host.endswith("." + h) for h in SOCIAL_HOSTS[key])
-			if not ok or len(url) > 300:
-				hosts = " or ".join(SOCIAL_HOSTS[key])
-				frappe.throw(f"The {key} link must start with https:// and be on {hosts}", frappe.ValidationError)
-		cleaned[key] = url
-	return cleaned
+	return {key: store.check_social_url(key, url) for key, url in social.items()}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -74,7 +48,7 @@ def save_page(page: str, lang: str, content: str, social: str | None = None) -> 
 		for key, url in links.items():
 			settings.set(f"{key}_url", url)
 		settings.save()
-	clear_cache()  # guests get cached pages; drop them so the change shows at once
+	# Both doctypes clear the website cache after commit (see their on_update).
 
 	updated = store.format_date(store.last_updated(page, lang), lang) if page in store.LEGAL_PAGES else None
 	return {"ok": True, "last_updated": updated}

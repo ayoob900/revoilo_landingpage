@@ -142,3 +142,10 @@ class TestRender(IntegrationTestCase):
 		self.assertIn("/assets/revoilo_landingpage/js/editor.js", html)  # loaded by the browser, for editors only
 		self.assertIn("system_user=yes", html)
 		self.assertNotIn("csrf_token", html)
+
+	def test_social_url_is_escaped_even_if_stored_unchecked(self):
+		frappe.db.set_single_value(store.SETTINGS, "x_url", 'https://x.com/a" onmouseover="alert(1)')
+		clear_cache()
+		_, html = _html("/")
+		self.assertNotIn('" onmouseover="alert(1)', html)
+		self.assertIn("&#34; onmouseover=&#34;alert(1)", html)

@@ -9,10 +9,12 @@ Values are plain text: templates escape them on output, so no HTML is ever store
 """
 
 import json
+import re
 import unicodedata
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import frappe
 from frappe.utils import getdate, today
@@ -40,6 +42,13 @@ MONTHS = {
 }  # fmt: skip
 
 SOCIAL = ("linkedin", "x", "instagram", "tiktok")
+SOCIAL_HOSTS = {
+	"linkedin": ("linkedin.com",),
+	"x": ("x.com", "twitter.com"),
+	"instagram": ("instagram.com",),
+	"tiktok": ("tiktok.com",),
+}
+_UNSAFE_URL_CHARS = re.compile(r"[\s\"'<>`\\]")
 SETTINGS = "Revoilo Website Settings"
 DOCTYPE = "Website Content"
 _DEFAULTS_DIR = Path(__file__).parent / "defaults"
@@ -193,3 +202,28 @@ def format_date(d: date, lang: str) -> str:
 
 def social_links() -> dict[str, str]:
 	return {key: (frappe.db.get_single_value(SETTINGS, f"{key}_url") or "").strip() for key in SOCIAL}
+
+
+def check_social_url(key: str, url) -> str:
+	"""A footer link: empty, or https:// on the network's own domain. Used by the editor and the desk form."""
+	if key not in SOCIAL_HOSTS:
+		frappe.throw(f"Unknown link: {key}", frappe.ValidationError)
+	if url is None:
+		return ""
+	if not isinstance(url, str):
+		frappe.throw(f"The {key} link must be text", frappe.ValidationError)
+	url = url.strip()
+	if not url:
+		return ""
+	parts = urlsplit(url)
+	host = (parts.hostname or "").lower()
+	ok = (
+		parts.scheme == "https"
+		and any(host == h or host.endswith("." + h) for h in SOCIAL_HOSTS[key])
+		and not _UNSAFE_URL_CHARS.search(url)
+		and len(url) <= 300
+	)
+	if not ok:
+		hosts = " or ".join(SOCIAL_HOSTS[key])
+		frappe.throw(f"The {key} link must start with https:// and be on {hosts}", frappe.ValidationError)
+	return url

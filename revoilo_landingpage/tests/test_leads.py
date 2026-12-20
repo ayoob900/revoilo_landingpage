@@ -142,3 +142,26 @@ class TestRequestDemo(LeadTestCase):
 		self.assertEqual(result, {"ok": True})
 		self.assertTrue(frappe.db.exists("Error Log", {"method": "Demo request not saved as Lead: شركة اختبار"}))
 		sendmail.assert_called_once()
+
+	def test_lead_and_email_failure_keeps_error_log(self):
+		"""Needs real transactions: the test runner turns commit and rollback into no-ops."""
+		E = {"t7": _email("t7")}
+		saved = frappe.db._disable_transaction_control
+		frappe.db._disable_transaction_control = 0
+		try:
+			frappe.db.commit()
+			with (
+				patch("revoilo_landingpage.leads.save_request", side_effect=Exception("db down")),
+				patch("frappe.sendmail", side_effect=Exception("smtp down")),
+			):
+				result = api.request_demo(**_form(email=E["t7"]))
+			self.assertEqual(result, {"ok": True})
+			frappe.db.rollback()  # the request is over: only what was committed counts
+			count = frappe.db.sql(
+				"select count(*) from `tabError Log` where method=%s", "Demo request not saved as Lead: شركة اختبار"
+			)[0][0]
+			self.assertEqual(count, 1)
+		finally:
+			frappe.set_user("Administrator")
+			_cleanup()  # commits for real while transaction control is on
+			frappe.db._disable_transaction_control = saved
