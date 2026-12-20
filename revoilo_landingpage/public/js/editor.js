@@ -18,17 +18,22 @@
   const T = {
     ar: {edit: 'تعديل الصفحة', save: 'حفظ', cancel: 'إلغاء', links: 'الروابط', texts: 'نصوص أخرى',
       saving: 'جارٍ الحفظ…', add: '+ إضافة', remove: 'حذف', failed: 'تعذّر الحفظ', lastItem: 'لا يمكن حذف آخر عنصر',
-      linksTitle: 'روابط الحسابات (اتركه فارغًا لإخفاء الأيقونة)', textsTitle: 'نصوص لا تظهر مباشرة في الصفحة'},
+      linksTitle: 'روابط الحسابات (اتركه فارغًا لإخفاء الأيقونة)', textsTitle: 'نصوص لا تظهر مباشرة في الصفحة',
+      empty: 'هذا الحقل لا يمكن أن يكون فارغًا', tooLong: n => `هذا النص أطول من المسموح (${n} حرفًا كحد أقصى)`,
+      imageAlt: 'وصف الصورة', badLink: (n, h) => `رابط ${n} يجب أن يبدأ بـ https:// ويكون على ${h}`},
     en: {edit: 'Edit page', save: 'Save', cancel: 'Cancel', links: 'Links', texts: 'Other text',
       saving: 'Saving…', add: '+ Add', remove: 'Remove', failed: 'Could not save', lastItem: 'The last item can’t be removed',
-      linksTitle: 'Account links (leave empty to hide the icon)', textsTitle: 'Text that isn’t shown directly on the page'},
+      linksTitle: 'Account links (leave empty to hide the icon)', textsTitle: 'Text that isn’t shown directly on the page',
+      empty: 'This field can’t be empty', tooLong: n => `This text is too long (at most ${n} characters)`,
+      imageAlt: 'Image description', badLink: (n, h) => `The ${n} link must start with https:// and be on ${h}`},
   }[LANG];
   const SOCIAL = [['linkedin', 'LinkedIn'], ['x', 'X'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']];
-  const MULTILINE = new Set(['body', 'a', 'text', 'lead', 'desc']);
+  let MULTILINE = new Set(); // fields that keep line breaks: from the server's rules (store.MULTILINE_FIELDS)
   const API = '/api/method/revoilo_landingpage.editor.';
 
   let data = null, editing = false, dirty = false, socialTouched = false;
   const editables = [];
+  const panelInputs = new Map(); // page element -> its input in the "Other text" panel
 
   // ---------- bar ----------
   const bar = document.createElement('div');
@@ -200,14 +205,15 @@
   // ---------- panels ----------
   function openPanel(kind) {
     if (!panel.hidden && panel.dataset.kind === kind) { panel.hidden = true; return; }
-    panel.dataset.kind = kind; panel.innerHTML = '';
+    panel.dataset.kind = kind; panel.innerHTML = ''; panelInputs.clear();
     const h = document.createElement('p'); h.className = 'lp-ed-title';
     h.textContent = kind === 'links' ? T.linksTitle : T.textsTitle; panel.appendChild(h);
-    const row = (label, value, onInput, name) => {
+    const row = (label, value, onInput, name, target) => {
       const l = document.createElement('label');
       const s = document.createElement('span'); s.textContent = label; l.appendChild(s);
       const i = document.createElement('input'); i.type = kind === 'links' ? 'url' : 'text'; i.value = value;
       if (name) i.name = name;
+      if (target) panelInputs.set(target, i);
       i.dir = kind === 'links' ? 'ltr' : 'auto';
       i.addEventListener('input', () => { onInput(i.value); setDirty(); });
       l.appendChild(i); panel.appendChild(l);
@@ -221,15 +227,103 @@
           document.querySelectorAll(`[data-k="${CSS.escape(el.dataset.k)}"]`).forEach(t => {
             if (t.dataset.attr) t.setAttribute(t.dataset.attr, v); else t.textContent = v;
           });
+        }, null, el);
+      });
+      // Attribute fields of list items, such as the screenshots' alt text.
+      document.querySelectorAll('[data-list]').forEach(list => {
+        listItems(list).forEach((item, n) => {
+          item.querySelectorAll('[data-f][data-attr]').forEach(f => {
+            const title = [...item.querySelectorAll('[data-f]:not([data-attr])')].map(x => clean(x.textContent, false))[0] || '';
+            const what = f.dataset.attr === 'alt' ? T.imageAlt : `${list.dataset.list} · ${f.dataset.f}`;
+            row(`${what} ${n + 1}${title ? ` — ${title}` : ''}`, readEl(f, f.dataset.f), v => f.setAttribute(f.dataset.attr, v), null, f);
+          });
         });
       });
     }
     panel.hidden = false;
   }
 
+  // ---------- checks before saving ----------
+  // The server runs the same checks (store.clean); doing them here lets us point at the field itself.
+  const listItems = list => [...list.children].filter(c => c.hasAttribute('data-item'));
+
+  function problem(value, field, optional) {
+    if (!value && !optional) return T.empty;
+    const limit = (data.rules.max_len || {})[field] || data.rules.default_max_len;
+    return value.length > limit ? T.tooLong(limit) : '';
+  }
+
+  function check(content) {
+    const optional = new Set(data.rules.optional);
+    for (const [key, value] of Object.entries(content)) {
+      if (typeof value === 'string') {
+        const p = problem(value, fieldOf(key), optional.has(key));
+        if (p) return {p, el: document.querySelector(`[data-k="${CSS.escape(key)}"]`)};
+        continue;
+      }
+      const list = document.querySelector(`[data-list="${CSS.escape(key)}"]`);
+      const items = list ? listItems(list) : [];
+      for (let n = 0; n < value.length; n++) {
+        const item = value[n];
+        if (typeof item === 'string') {
+          const p = problem(item, fieldOf(key), false);
+          if (p) return {p, el: items[n]};
+          continue;
+        }
+        for (const [f, v] of Object.entries(item)) {
+          const p = problem(v, f, false);
+          if (p) return {p, el: items[n] && items[n].querySelector(`[data-f="${CSS.escape(f)}"]`)};
+        }
+      }
+    }
+    return null;
+  }
+
+  // Same rule as store.check_social_url (the server also refuses quotes, spaces and <>).
+  function checkLinks() {
+    if (!socialTouched) return null;
+    for (const [key, label] of SOCIAL) {
+      const url = (data.social[key] || '').trim();
+      if (!url) continue;
+      let ok = false;
+      try {
+        const u = new URL(url);
+        const host = u.hostname.toLowerCase();
+        ok = u.protocol === 'https:' && data.rules.social_hosts[key].some(h => host === h || host.endsWith('.' + h)) && !/[\s"'<>`\\]/.test(url);
+      } catch (e) { ok = false; }
+      if (!ok) return {p: T.badLink(label, data.rules.social_hosts[key].join(' / ')), key};
+    }
+    return null;
+  }
+
+  function point(el) {
+    document.querySelectorAll('.lp-ed-invalid').forEach(x => x.classList.remove('lp-ed-invalid'));
+    if (!el) return;
+    let target = el;
+    if (el.dataset.attr || el.hasAttribute('data-panel')) {
+      if (panel.hidden || panel.dataset.kind !== 'texts') openPanel('texts');
+      target = panelInputs.get(el) || el;
+    }
+    target.classList.add('lp-ed-invalid');
+    target.scrollIntoView({block: 'center', behavior: 'smooth'});
+    target.focus({preventScroll: true});
+  }
+
   // ---------- save ----------
   async function save() {
     const content = collect();
+    const bad = check(content);
+    if (bad) { say(bad.p, true); point(bad.el); return; }
+    const badLink = checkLinks();
+    if (badLink) {
+      say(badLink.p, true);
+      if (panel.hidden || panel.dataset.kind !== 'links') openPanel('links');
+      const input = panel.querySelector(`input[name="${badLink.key}"]`);
+      point(null);
+      if (input) { input.classList.add('lp-ed-invalid'); input.focus(); }
+      return;
+    }
+    point(null);
     const form = new URLSearchParams({page: PAGE, lang: LANG, content: JSON.stringify(content)});
     if (socialTouched) form.set('social', JSON.stringify(data.social));
     bSave.disabled = true; say(T.saving);
@@ -277,7 +371,11 @@
     setDirty();
   }, true);
 
-  document.addEventListener('input', e => { if (editing && !inEditor(e.target)) setDirty(); }, true);
+  document.addEventListener('input', e => {
+    if (!editing) return;
+    e.target.classList && e.target.classList.remove('lp-ed-invalid');
+    if (!inEditor(e.target)) setDirty();
+  }, true);
 
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -290,6 +388,7 @@
   load().then(result => {
     if (!result) return;
     data = result;
+    MULTILINE = new Set(data.rules.multiline);
     document.body.appendChild(panel);
     document.body.appendChild(bar);
   }).catch(() => {});

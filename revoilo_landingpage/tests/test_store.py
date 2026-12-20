@@ -118,3 +118,47 @@ class TestStore(IntegrationTestCase):
 			store.clean("blog", "ar", {})
 		with self.assertRaises(frappe.ValidationError):
 			store.clean("home", "fr", {})
+
+	def test_line_breaks_only_where_the_page_shows_them(self):
+		# Only FAQ answers (pre-line) and legal sections (paragraphs) display line breaks.
+		self.assertEqual(store.MULTILINE_FIELDS, {"a", "body"})
+		cleaned = store.clean(
+			"home",
+			"ar",
+			{
+				"hero.lead": "one\ntwo",
+				"plans.starter.desc": "one\ntwo",
+				"product.cards": [{"title": "t", "text": "one\ntwo"}] * 4,
+			},
+		)
+		self.assertEqual(cleaned["hero.lead"], "one two")
+		self.assertEqual(cleaned["plans.starter.desc"], "one two")
+		self.assertEqual(cleaned["product.cards"][0]["text"], "one two")
+		self.assertEqual(store.clean("privacy", "ar", {"sections": [{"title": "t", "body": "p1\n\np2"}]})["sections"][0]["body"], "p1\n\np2")
+
+	def test_clean_keeps_arabic_marks_and_joiners(self):
+		# U+061C Arabic letter mark, U+200C ZWNJ, U+200D ZWJ (emoji sequences) are meaningful; ZWSP is not.
+		value = "a\u061cb\u200cc\u200dd\u200ee\u200ff"
+		self.assertEqual(store.clean("home", "ar", {"hero.title": value + "\u200b"})["hero.title"], value)
+
+	def _old_record(self, content):
+		doc = frappe.get_doc({"doctype": "Website Content", "page": "home", "lang": "ar", "content": json.dumps(content)})
+		doc.name = "home-ar"
+		doc.db_insert()
+
+	def test_list_edits_survive_a_new_item_field(self):
+		# A later release adds field "a" to FAQ items: edited questions stay, the new field shows its default.
+		defaults = store.defaults("home", "ar")["faq.items"]
+		self._old_record({"faq.items": [{"q": "Edited Q1"}, {"q": "Edited Q2"}] + [{"q": "Extra"}] * (len(defaults) - 1)})
+		items = store.get_content("home", "ar")["faq.items"]
+		self.assertEqual(items[0], {"q": "Edited Q1", "a": defaults[0]["a"]})
+		self.assertEqual(items[1], {"q": "Edited Q2", "a": defaults[1]["a"]})
+		self.assertEqual(items[-1], {"q": "Extra", "a": ""})  # beyond the defaults: empty until the editor fills it
+
+	def test_list_edits_survive_a_removed_item_field(self):
+		self._old_record({"faq.items": [{"q": "Edited", "a": "Answer", "old": "gone"}]})
+		self.assertEqual(store.get_content("home", "ar")["faq.items"], [{"q": "Edited", "a": "Answer"}])
+
+	def test_list_with_no_known_field_falls_back_to_defaults(self):
+		self._old_record({"faq.items": [{"old": "x"}]})
+		self.assertEqual(store.get_content("home", "ar")["faq.items"], store.defaults("home", "ar")["faq.items"])

@@ -30,6 +30,7 @@ def get_page(page: str, lang: str) -> dict:
 	return {
 		"content": store.get_content(page, lang),
 		"social": store.social_links(),
+		"rules": store.rules(page, lang),
 		"csrf_token": get_csrf_token(),
 	}
 

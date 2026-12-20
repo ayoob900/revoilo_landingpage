@@ -24,9 +24,13 @@ LANGS = ("ar", "en")
 LEGAL_PAGES = ("privacy", "terms")
 LAUNCH_DATE = date(2026, 12, 20)
 
-# Fields that may hold several lines (paragraphs); every other field is a single line.
-MULTILINE_FIELDS = {"body", "a", "text", "lead", "desc"}
+# Fields that may hold several lines: only where the page shows line breaks (FAQ answers use
+# white-space: pre-line; legal section bodies are split into paragraphs). Every other field is one line.
+MULTILINE_FIELDS = {"body", "a"}
 MAX_LEN = {"body": 10_000, "a": 2_000, "text": 2_000, "lead": 2_000, "desc": 2_000}
+# Invisible characters that carry meaning: LTR/RTL marks, the Arabic letter mark, and the joiners
+# used by Arabic/Persian spelling and emoji sequences. Other control/format characters are dropped.
+KEPT_FORMAT_CHARS = {"\u200e", "\u200f", "\u061c", "\u200c", "\u200d"}
 DEFAULT_MAX_LEN = 300
 MAX_ITEMS = 30
 
@@ -84,24 +88,48 @@ def _stored(page: str, lang: str) -> dict:
 	return value if isinstance(value, dict) else {}
 
 
-def _same_shape(value, default) -> bool:
+def _fit(value, default):
+	"""The stored value made to fit the default's shape, or None if it can't.
+
+	List items whose fields changed in a later release keep their edits: fields no longer used are
+	dropped, and a new field takes the default item's text at the same position (empty past the end of
+	the defaults, so the editor asks for it on the next save).
+	"""
 	if isinstance(default, str):
-		return isinstance(value, str)
+		return value if isinstance(value, str) else None
 	if not isinstance(value, list) or not value:
-		return False
+		return None
 	if default and isinstance(default[0], dict):
-		keys = set(default[0])
-		return all(isinstance(item, dict) and set(item) == keys and all(isinstance(v, str) for v in item.values()) for item in value)
-	return all(isinstance(item, str) for item in value)
+		fields = list(default[0])
+		items = []
+		for i, item in enumerate(value):
+			if not isinstance(item, dict) or not any(isinstance(item.get(f), str) for f in fields):
+				return None
+			base = default[i] if i < len(default) else {}
+			items.append({f: item[f] if isinstance(item.get(f), str) else base.get(f, "") for f in fields})
+		return items
+	return value if all(isinstance(item, str) for item in value) else None
 
 
 def get_content(page: str, lang: str) -> dict:
 	"""The page's text: defaults, overridden by the saved record where the saved value still fits."""
 	content = defaults(page, lang)
 	for key, value in _stored(page, lang).items():
-		if key in content and _same_shape(value, content[key]):
-			content[key] = value
+		if key in content and (fitted := _fit(value, content[key])) is not None:
+			content[key] = fitted
 	return content
+
+
+def rules(page: str, lang: str) -> dict:
+	"""The checks `clean` runs that the editor repeats in the browser, to point at the field at fault."""
+	base = defaults(page, lang)
+	return {
+		"multiline": sorted(MULTILINE_FIELDS),
+		"max_len": MAX_LEN,
+		"default_max_len": DEFAULT_MAX_LEN,
+		"optional": sorted(k for k, v in base.items() if v == ""),
+		"social_hosts": {k: list(v) for k, v in SOCIAL_HOSTS.items()},
+	}
 
 
 def _text(value, key: str, field: str) -> str:
@@ -113,8 +141,8 @@ def _text(value, key: str, field: str) -> str:
 	for ch in value:
 		if ch == "\n":
 			kept.append("\n" if multiline else " ")
-		elif unicodedata.category(ch) in ("Cc", "Cf") and ch not in ("\u200f", "\u200e"):
-			continue  # control and invisible format characters (keep RTL/LTR marks)
+		elif unicodedata.category(ch) in ("Cc", "Cf") and ch not in KEPT_FORMAT_CHARS:
+			continue  # control and invisible format characters
 		else:
 			kept.append(ch)
 	value = "".join(kept)

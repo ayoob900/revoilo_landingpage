@@ -1,6 +1,9 @@
 """Context for the public pages (www/*.py call `page_context`)."""
 
+import hashlib
 import re
+from functools import lru_cache
+from pathlib import Path
 
 from markupsafe import Markup, escape
 
@@ -42,6 +45,15 @@ def paragraphs(text: str) -> list[Markup]:
 	return out
 
 
+_PUBLIC = Path(__file__).parents[1] / "public"
+
+
+@lru_cache(maxsize=None)
+def asset_version(rel: str) -> str:
+	"""Short hash of a public file: a changed file gets a new URL, so browsers can't keep an old copy."""
+	return hashlib.sha1((_PUBLIC / rel).read_bytes()).hexdigest()[:10]
+
+
 def page_context(context, page: str, lang: str) -> None:
 	content = store.get_content(page, lang)
 	other = "en" if lang == "ar" else "ar"
@@ -73,6 +85,8 @@ def page_context(context, page: str, lang: str) -> None:
 			"social_labels": SOCIAL_LABELS,
 			"contact_email": CONTACT_EMAIL,
 			"shot_images": SHOT_IMAGES,
+			"editor_js": f"/assets/revoilo_landingpage/js/editor.js?v={asset_version('js/editor.js')}",
+			"editor_css": f"/assets/revoilo_landingpage/css/editor.css?v={asset_version('css/editor.css')}",
 			"paragraphs": paragraphs,
 			"no_breadcrumbs": 1,
 		}

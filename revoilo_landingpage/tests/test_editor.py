@@ -158,3 +158,15 @@ class TestDeskEdits(IntegrationTestCase):
 			self.assertIsNotNone(frappe.cache.get_value("website_page::ar"), "cleared before commit")
 			frappe.db.after_commit.run()
 			self.assertIsNone(frappe.cache.get_value("website_page::ar"))
+
+
+class TestEditorRules(IntegrationTestCase):
+	def test_get_page_sends_the_checks_the_browser_runs(self):
+		frappe.set_user("Administrator")
+		rules = editor.get_page("home", "ar")["rules"]
+		self.assertEqual(sorted(rules["multiline"]), ["a", "body"])
+		self.assertEqual(rules["max_len"]["a"], 2000)
+		self.assertEqual(rules["default_max_len"], 300)
+		self.assertIn("plans.enterprise.period", rules["optional"])  # default is empty
+		self.assertNotIn("plans.starter.price", rules["optional"])
+		self.assertEqual(rules["social_hosts"]["x"], ["x.com", "twitter.com"])

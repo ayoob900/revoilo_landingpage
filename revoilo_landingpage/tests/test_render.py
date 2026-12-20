@@ -149,3 +149,14 @@ class TestRender(IntegrationTestCase):
 		_, html = _html("/")
 		self.assertNotIn('" onmouseover="alert(1)', html)
 		self.assertIn("&#34; onmouseover=&#34;alert(1)", html)
+
+	def test_editor_assets_carry_a_content_version(self):
+		# Browsers keep /assets files a long time: a new editor must have a new URL.
+		import hashlib
+		from pathlib import Path
+
+		public = Path(__file__).parents[1] / "public"
+		_, html = _html("/")
+		for rel in ("js/editor.js", "css/editor.css"):
+			digest = hashlib.sha1((public / rel).read_bytes()).hexdigest()[:10]
+			self.assertIn(f"/assets/revoilo_landingpage/{rel}?v={digest}", html)

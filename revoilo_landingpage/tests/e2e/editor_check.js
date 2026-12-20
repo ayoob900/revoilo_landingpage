@@ -83,9 +83,12 @@ async (page) => {
     await setText(a, '[data-k="plans.starter.price"]', '');
     await save(a, false);
     const msg = await text(a, '#lp-editor-msg');
+    const marked = await a.locator('[data-k="plans.starter.price"]').evaluate(el => el.classList.contains('lp-ed-invalid'));
     await a.goto(BASE + '/', {waitUntil: 'networkidle'});
     const kept = await text(a, '[data-k="plans.starter.price"]');
     check('5 price text', arPrice === '$19.99' && enPrice === '$16.99' && kept === '$19.99' && msg.length > 0, `ar=${arPrice} en=${enPrice} kept=${kept} msg=${msg}`);
+    // 9. The error names no internal key and points at the field.
+    check('9 readable error on the field', msg === 'هذا الحقل لا يمكن أن يكون فارغًا' && marked, `msg=${msg} marked=${marked}`);
 
     // 6. Bad LinkedIn URL.
     await edit(a, '/');
@@ -97,7 +100,7 @@ async (page) => {
     await g.goto(BASE + '/', {waitUntil: 'networkidle'});
     const hidden = await g.locator('[data-social=linkedin]').evaluate(el => el.hidden);
     const note = await text(g, '[data-k="hero.note"]');
-    check('6 bad link rejected', hidden && note !== 'لا يجب أن يُحفظ' && /linkedin/i.test(msg6), msg6);
+    check('6 bad link rejected', hidden && note !== 'لا يجب أن يُحفظ' && msg6.startsWith('رابط LinkedIn'), msg6);
 
     // 7. Privacy section body.
     await edit(a, '/privacy');
@@ -111,6 +114,31 @@ async (page) => {
     const d = new Date();
     const today = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
     check('7 legal body + last updated', paras.join('|') === 'فقرة أولى.|فقرة ثانية.' && updated === today, `${paras.join('|')} / ${updated}`);
+
+    // 10. Enter does nothing in a one-line field (hero.lead); FAQ answers still take it.
+    await edit(a, '/');
+    // The caret goes to the end of the text itself (the End key stops at the end of a wrapped line).
+    const caretEnd = loc => loc.evaluate(el => {
+      el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+    await caretEnd(a.locator('[data-k="hero.lead"]'));
+    await a.keyboard.press('Enter'); await a.keyboard.type('X');
+    const lead = await a.locator('[data-k="hero.lead"]').innerText();
+    const ans = a.locator('[data-list="faq.items"] > [data-item]').first().locator('[data-f="a"]');
+    await caretEnd(ans); await a.keyboard.press('Enter'); await a.keyboard.type('Y');
+    const ansText = await ans.innerText();
+    check('10 Enter only where breaks show', !lead.includes('\n') && lead.endsWith('X') && ansText.includes('\n'), JSON.stringify([lead.slice(-20), ansText.slice(-20)]));
+
+    // 11. Screenshot alt text is editable in "Other text".
+    await edit(a, '/');
+    await a.click('#lp-editor-bar [data-act=texts]');
+    const altInput = a.locator('#lp-editor-panel label', {hasText: 'وصف الصورة 1'}).locator('input');
+    const altRows = await a.locator('#lp-editor-panel label', {hasText: 'وصف الصورة'}).count();
+    await altInput.fill('وصف جديد للقطة الأولى');
+    await save(a);
+    const alt = await a.locator('[data-list="shots.items"] > [data-item]').first().locator('[data-f="alt"]').getAttribute('alt');
+    check('11 screenshot alt editable', altRows === 2 && alt === 'وصف جديد للقطة الأولى', `rows=${altRows} alt=${alt}`);
 
     // 8. Phone width.
     await a.setViewportSize({width: 375, height: 812});

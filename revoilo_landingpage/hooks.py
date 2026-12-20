@@ -233,7 +233,7 @@ after_migrate = "revoilo_landingpage.install.after_migrate"
 # Request Events
 # ----------------
 # before_request = ["revoilo_landingpage.utils.before_request"]
-# after_request = ["revoilo_landingpage.utils.after_request"]
+after_request = ["revoilo_landingpage.cache_headers.after_request"]
 
 # Job Events
 # ----------

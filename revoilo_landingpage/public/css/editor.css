@@ -49,3 +49,8 @@
   color: #5135C1; background: #F0ECFF; border: 1px dashed #7357EF; border-radius: 8px;
 }
 body.lp-collecting .lp-ed-remove, body.lp-collecting .lp-ed-add { display: none; }
+
+/* A field the editor refused to save: outlined until it is changed. */
+.lp-editing .lp-ed-invalid, #lp-editor-panel input.lp-ed-invalid {
+  outline: 2px solid #B42318 !important; outline-offset: 3px; background: rgba(180, 35, 24, 0.06);
+}

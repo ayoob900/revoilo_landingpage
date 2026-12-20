@@ -18,3 +18,6 @@ Checks:
 6. Bad LinkedIn URL → error shown, nothing saved.
 7. Edit a Privacy section body (two paragraphs) → saved, "Last updated" shows today.
 8. Phone width 375 px: the bar fits on screen and doesn't cover the demo form's submit button when scrolled to it.
+9. Deleting the whole price shows "هذا الحقل لا يمكن أن يكون فارغًا" (no internal key name) and outlines the price in red.
+10. Enter adds nothing in one-line fields such as the hero lead; FAQ answers still take line breaks.
+11. "Other text" lists the 2 screenshots' image descriptions; changing the first one saves to its `alt`.
