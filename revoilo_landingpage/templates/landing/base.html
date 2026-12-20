@@ -1,0 +1,114 @@
+{#- Shared shell of the public pages. Every text comes from c(key); see content/store.py.
+    data-k / data-list / data-item / data-f / data-attr / data-panel / data-social mark what the
+    in-page editor (public/js/editor.js) can change. They are inert for visitors. -#}
+{%- import "revoilo_landingpage/templates/landing/icons.html" as icons -%}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<title data-k="meta.title" data-panel>{{ c("meta.title") }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+[hidden]{display:none!important}
+body{margin:0;background:#FFFFFF}
+a{color:#7357EF;text-decoration:none}a:hover{color:#5135C1}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+input:focus,select:focus{outline:2px solid #7357EF;outline-offset:1px}
+.lp-wrap{max-width:1200px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px;box-sizing:border-box}
+.lp-anchor{scroll-margin-top: 88px}
+.lp-h1{font-size:clamp(34px, 6vw + 12px, 52px)}
+.lp-hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.lp-form input,.lp-form select{width:100%;box-sizing:border-box;min-width:0}
+.lp-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,0.95);border-bottom:1px solid #EEF0F5}
+.lp-bar{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:14px;padding-bottom:14px}
+.lp-start{display:flex;align-items:center;gap:16px 40px;min-width:0}
+.lp-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.lp-nav{display:flex;gap:8px 28px;font-size:15px;font-weight:500;flex-wrap:wrap}
+.lp-logo{height:38px;width:auto;display:block}
+.lp-btn-demo{font-size:15px;font-weight:600;color:#FFFFFF;background:#7357EF;padding:11px 18px;border-radius:8px;white-space:nowrap}
+.lp-btn-demo:hover{color:#FFFFFF;background:#5135C1}
+.lp-menu-btn{display:none;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #DDE1EA;border-radius:8px;color:#202128;background:#FFFFFF;flex-shrink:0}
+.lp-menu{display:none;border-top:1px solid #EEF0F5;background:#FFFFFF}
+.lp-menu a{display:block;padding:14px 0;font-size:16px;font-weight:500;color:#202128;border-bottom:1px solid #F3F4F8}
+.lp-menu a:last-child{border-bottom:0}
+.lp-social{display:flex;gap:14px;align-items:center}
+.lp-social a{color:#606575;display:inline-flex}
+.lp-social a:hover{color:#7357EF}
+@media (max-width: 767px){
+  .lp-desktop{display:none!important}
+  .lp-menu-btn{display:inline-flex}
+  .lp-menu.open,.lp-menu:target{display:block}
+  .lp-bar{gap:10px;padding-top:12px;padding-bottom:12px}
+  .lp-logo{height:32px}
+  .lp-btn-demo{font-size:14px;padding:10px 14px}
+}
+@media (max-width: 479px){
+  .lp-wrap{padding-left:20px;padding-right:20px}
+}
+</style>
+{% block head %}{% endblock %}
+<link rel="alternate" hreflang="ar" href="{{ urls.ar }}">
+<link rel="alternate" hreflang="en" href="{{ urls.en }}">
+<link rel="alternate" hreflang="x-default" href="{{ urls.ar }}">
+<link rel="icon" href="/assets/revoilo_landingpage/images/logo.png">
+</head>
+<body data-page="{{ page }}" data-lang="{{ lang }}">
+<div dir="{{ dir }}" style="font-family: {{ font }}; color: #202128; background: #FFFFFF; width: 100%">
+
+<header class="lp-header">
+<div class="lp-wrap lp-bar">
+<div class="lp-start">
+<a href="{{ urls.home }}" data-k="header.home_label" data-attr="aria-label" aria-label="{{ c('header.home_label') }}"><img src="/assets/revoilo_landingpage/images/logo.png" alt="Revoilo" class="lp-logo"></a>
+{% block header_nav %}{% endblock %}
+</div>
+<div class="lp-actions">
+<a href="{{ urls.other }}" lang="{{ other_lang }}" class="lp-desktop" data-k="header.lang_switch" style="font-family: {{ other_font }}; font-size: 14px; font-weight: 500; color: #606575; padding: 10px 6px">{{ c("header.lang_switch") }}</a>
+{% block header_link %}{% endblock %}
+<a href="{{ urls.demo }}" class="lp-btn-demo" data-k="header.demo">{{ c("header.demo") }}</a>
+<a href="#lp-menu" class="lp-menu-btn" role="button" aria-controls="lp-menu" aria-expanded="false" data-k="nav.menu" data-attr="aria-label" aria-label="{{ c('nav.menu') }}">{{ icons.menu() }}</a>
+</div>
+</div>
+<div id="lp-menu" class="lp-menu">
+<div class="lp-wrap" style="padding-top: 4px; padding-bottom: 8px">
+{% block menu_links %}{% endblock %}
+<a href="{{ urls.other }}" lang="{{ other_lang }}" style="font-family: {{ other_font }}">{{ c("header.lang_switch") }}</a>
+</div>
+</div>
+</header>
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer{% if page != "home" %} style="border-top: 1px solid #EEF0F5"{% endif %}>
+<div class="lp-wrap" style="padding-top: 32px; padding-bottom: 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #606575">
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap"><img src="/assets/revoilo_landingpage/images/logo.png" alt="Revoilo" style="height: 28px; width: auto"><span data-k="footer.copyright">{{ c("footer.copyright") }}</span></div>
+<div style="display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap">
+<nav data-k="footer.label" data-attr="aria-label" aria-label="{{ c('footer.label') }}" style="display: flex; gap: 20px; flex-wrap: wrap"><a href="{{ urls.privacy }}" style="color: #606575" data-k="footer.privacy">{{ c("footer.privacy") }}</a><a href="{{ urls.terms }}" style="color: #606575" data-k="footer.terms">{{ c("footer.terms") }}</a><a href="mailto:{{ contact_email }}" style="color: #606575" data-k="footer.contact">{{ c("footer.contact") }}</a><a href="{{ urls.other }}" lang="{{ other_lang }}" style="color: #606575; font-family: {{ other_font }}" data-k="footer.lang_switch">{{ c("footer.lang_switch") }}</a></nav>
+<div class="lp-social">
+{%- for key, label in social_labels %}
+<a data-social="{{ key }}" href="{{ social[key] or '#' }}" aria-label="{{ label }}" title="{{ label }}" target="_blank" rel="noopener noreferrer"{% if not social[key] %} hidden{% endif %}>{{ icons.social(key) }}</a>
+{%- endfor %}
+</div>
+</div>
+</div>
+</footer>
+{% endblock %}
+
+</div>
+{% block scripts %}{% endblock %}
+<script>{const b=document.querySelector('.lp-menu-btn'),m=document.getElementById('lp-menu');
+if(b&&m){const set=o=>{m.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')};
+b.addEventListener('click',e=>{e.preventDefault();set(!m.classList.contains('open'))});
+m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});
+document.addEventListener('click',e=>{if(m.classList.contains('open')&&!e.target.closest('.lp-header'))set(false)});}}
+{const k=document.cookie;if(/(^|; )system_user=yes(;|$)/.test(k)&&/(^|; )user_id=/.test(k)&&!/(^|; )user_id=Guest(;|$)/.test(k)){
+const l=document.createElement('link');l.rel='stylesheet';l.href='/assets/revoilo_landingpage/css/editor.css';document.head.appendChild(l);
+const s=document.createElement('script');s.src='/assets/revoilo_landingpage/js/editor.js';s.defer=true;document.body.appendChild(s);}}</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{#- Inline SVG icons for the public pages (no external icon library). -#}
+{% macro menu() -%}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+{%- endmacro %}
+
+{% macro social(key) -%}
+{%- if key == "linkedin" -%}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13V21h-4v-4.98c0-1.19-.02-2.72-1.66-2.72-1.66 0-1.92 1.3-1.92 2.63V21h-4z"/></svg>
+{%- elif key == "x" -%}
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>
+{%- elif key == "instagram" -%}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+{%- elif key == "tiktok" -%}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2c.32 2.5 1.73 4 4.15 4.17v2.86c-1.4.14-2.63-.32-4.06-1.18v5.43c0 6.9-7.52 9.05-10.54 4.1-1.94-3.18-.75-8.77 5.48-9v3.02c-.48.08-.98.2-1.44.36-1.38.47-2.17 1.35-1.95 2.9.42 2.97 5.87 3.85 5.42-1.95V2z"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro card(index) -%}
+{%- set i = index if index < 4 else 3 -%}
+{%- if i == 0 -%}
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7357EF" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>
+{%- elif i == 1 -%}
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5135C1" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+{%- elif i == 2 -%}
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7357EF" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+{%- else -%}
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7357EF" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+{%- endif -%}
+{%- endmacro %}

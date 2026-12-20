@@ -1,0 +1,34 @@
+{% extends "revoilo_landingpage/templates/landing/base.html" %}
+
+{% block header_link %}
+<a href="{{ urls.home }}" class="lp-desktop" style="font-size: 15px; font-weight: 600; color: #202128; padding: 10px 16px; border: 1px solid #DDE1EA; border-radius: 8px; white-space: nowrap" data-k="header.home">{{ c("header.home") }}</a>
+{% endblock %}
+
+{% block menu_links %}
+<a href="{{ urls.home }}">{{ c("header.home") }}</a>
+{% endblock %}
+
+{% block content %}
+<section style="background: #F8F9FC; border-bottom: 1px solid #EEF0F5">
+<div class="lp-wrap" style="padding-top: 56px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: clamp(32px, 5vw + 14px, 44px); line-height: 1.25; font-weight: 700" data-k="hero.title">{{ c("hero.title") }}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.8; color: #606575; max-width: 760px" data-k="hero.lead">{{ c("hero.lead") }}</p>
+<p style="margin: 0; font-size: 14px; color: #606575"><span data-k="updated_label">{{ c("updated_label") }}</span>: <span data-last-updated>{{ last_updated }}</span></p>
+</div>
+</section>
+<div class="lp-wrap" style="padding-top: 48px; padding-bottom: 80px; display: flex; gap: 48px; align-items: flex-start; flex-wrap: wrap">
+<nav data-k="toc.label" data-attr="aria-label" aria-label="{{ c('toc.label') }}" style="flex: 1 1 240px; min-width: 0; border: 1px solid #DDE1EA; border-radius: 12px; padding: 20px; box-sizing: border-box">
+<p style="margin: 0 0 12px; font-size: 14px; font-weight: 700" data-k="toc.title">{{ c("toc.title") }}</p>
+<ol style="margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+{%- for section in c("sections") %}<li><a href="#s{{ loop.index }}" style="color: #606575">{{ section.title }}</a></li>{% endfor -%}
+</ol>
+</nav>
+<article data-list="sections" style="flex: 999 1 560px; min-width: 0; max-width: 780px; display: flex; flex-direction: column; gap: 32px">
+{%- for section in c("sections") %}
+<section data-item id="s{{ loop.index }}" class="lp-anchor" style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 22px; font-weight: 700"><span data-num>{{ loop.index }}. </span><span data-f="title">{{ section.title }}</span></h2><div data-f="body" style="display: flex; flex-direction: column; gap: 10px">
+{%- for para in paragraphs(section.body) %}<p style="margin: 0; font-size: 16px; line-height: 1.85; color: #3A3D48">{{ para }}</p>{% endfor -%}
+</div></section>
+{%- endfor %}
+</article>
+</div>
+{% endblock %}

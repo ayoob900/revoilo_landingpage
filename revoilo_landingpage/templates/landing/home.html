@@ -1,0 +1,205 @@
+{% extends "revoilo_landingpage/templates/landing/base.html" %}
+{% import "revoilo_landingpage/templates/landing/icons.html" as icons %}
+
+{% block header_nav %}
+<nav class="lp-nav lp-desktop" data-k="nav.label" data-attr="aria-label" aria-label="{{ c('nav.label') }}">
+<a href="#product" style="color: #202128" data-k="nav.product">{{ c("nav.product") }}</a>
+<a href="#how" style="color: #202128" data-k="nav.how">{{ c("nav.how") }}</a>
+<a href="#pricing" style="color: #202128" data-k="nav.pricing">{{ c("nav.pricing") }}</a>
+<a href="#faq" style="color: #202128" data-k="nav.faq">{{ c("nav.faq") }}</a>
+</nav>
+{% endblock %}
+
+{% block header_link %}
+<a href="{{ urls.sign_in }}" class="lp-desktop" style="font-size: 15px; font-weight: 600; color: #202128; padding: 10px 16px; border: 1px solid #DDE1EA; border-radius: 8px; white-space: nowrap" data-k="header.login">{{ c("header.login") }}</a>
+{% endblock %}
+
+{% block menu_links %}
+<a href="#product">{{ c("nav.product") }}</a>
+<a href="#how">{{ c("nav.how") }}</a>
+<a href="#pricing">{{ c("nav.pricing") }}</a>
+<a href="#faq">{{ c("nav.faq") }}</a>
+<a href="{{ urls.sign_in }}">{{ c("header.login") }}</a>
+{% endblock %}
+
+{% block content %}
+<section style="background: #F8F9FC">
+<div class="lp-wrap" style="padding-top: 80px; padding-bottom: 88px; display: flex; gap: 56px; align-items: center; flex-wrap: wrap">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<span style="align-self: flex-start; font-size: 14px; font-weight: 600; color: #5135C1; background: #F0ECFF; padding: 6px 14px; border-radius: 999px" data-k="hero.badge">{{ c("hero.badge") }}</span>
+<h1 class="lp-h1" style="margin: 0; line-height: {{ '1.3' if lang == 'ar' else '1.12' }}; font-weight: 700{% if lang == 'en' %}; letter-spacing: -1px{% endif %}"><span data-k="hero.title">{{ c("hero.title") }}</span><br><span style="color: #7357EF" data-k="hero.accent">{{ c("hero.accent") }}</span></h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.8; color: #606575; max-width: 560px" data-k="hero.lead">{{ c("hero.lead") }}</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="#demo" style="font-size: 16px; font-weight: 600; color: #FFFFFF; background: #7357EF; padding: 15px 26px; border-radius: 10px" data-k="hero.cta_demo">{{ c("hero.cta_demo") }}</a>
+<a href="#pricing" style="font-size: 16px; font-weight: 600; color: #202128; background: #FFFFFF; border: 1px solid #DDE1EA; padding: 14px 24px; border-radius: 10px" data-k="hero.cta_plans">{{ c("hero.cta_plans") }}</a>
+</div>
+<p style="margin: 0; font-size: 14px; color: #606575" data-k="hero.note">{{ c("hero.note") }}</p>
+</div>
+<div style="flex: 1 1 520px; min-width: 0">
+<div style="background: #FFFFFF; border: 1px solid #DDE1EA; border-radius: 14px; box-shadow: 0 28px 70px rgba(32,33,40,0.14); overflow: hidden">
+<div style="display: flex; gap: 6px; padding: 10px 14px; background: #F3F4F8; border-bottom: 1px solid #E6E8EF" aria-hidden="true"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDE1EA"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDE1EA"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDE1EA"></span></div>
+<img src="/assets/revoilo_landingpage/images/dash.jpg" alt="{{ c('hero.image_alt') }}" data-k="hero.image_alt" data-attr="alt" style="display: block; width: 100%; height: auto">
+</div>
+</div>
+</div>
+</section>
+
+<section id="how" class="lp-wrap lp-anchor" style="padding-top: 72px; padding-bottom: 24px">
+<h2 style="margin: 0 0 8px; font-size: 32px; font-weight: 700" data-k="how.title">{{ c("how.title") }}</h2>
+<p style="margin: 0 0 28px; font-size: 17px; color: #606575" data-k="how.lead">{{ c("how.lead") }}</p>
+<ol data-list="how.steps" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+{%- for step in c("how.steps") %}
+{%- set hot = loop.index == 3 %}
+<li data-item style="border: 1px solid {{ '#7357EF' if hot else '#DDE1EA' }};{% if hot %} background: #F0ECFF;{% endif %} border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span data-f="n" style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: {{ '#5135C1' if hot else '#606575' }}">{{ step.n }}</span><span data-f="title" style="font-weight: {{ '700; color: #5135C1' if hot else '600' }}">{{ step.title }}</span></li>
+{%- endfor %}
+</ol>
+</section>
+
+<section id="product" class="lp-wrap lp-anchor" style="padding-top: 64px; padding-bottom: 64px">
+<h2 style="margin: 0 0 8px; font-size: 32px; font-weight: 700" data-k="product.title">{{ c("product.title") }}</h2>
+<p style="margin: 0 0 32px; font-size: 17px; color: #606575" data-k="product.lead">{{ c("product.lead") }}</p>
+<div data-list="product.cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px">
+{%- for card in c("product.cards") %}
+{%- set hot = loop.index0 == 1 %}
+<div data-item style="background: {{ '#F0ECFF' if hot else '#F8F9FC' }}; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+{{ icons.card(loop.index0) }}
+<h3 data-f="title" style="margin: 0; font-size: 21px; font-weight: 700">{{ card.title }}</h3>
+<p data-f="text" style="margin: 0; font-size: 16px; line-height: 1.8; color: {{ '#3D3466' if hot else '#606575' }}">{{ card.text }}</p>
+</div>
+{%- endfor %}
+</div>
+<ul data-list="product.extras" data-k="product.extras_label" data-attr="aria-label" aria-label="{{ c('product.extras_label') }}" style="list-style: none; margin: 20px 0 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap">
+{%- for item in c("product.extras") %}
+<li data-item style="font-size: 14px; border: 1px solid #DDE1EA; border-radius: 999px; padding: 8px 14px">{{ item }}</li>
+{%- endfor %}
+</ul>
+</section>
+
+<section class="lp-wrap" style="padding-top: 8px; padding-bottom: 72px">
+<h2 style="margin: 0 0 8px; font-size: 32px; font-weight: 700" data-k="shots.title">{{ c("shots.title") }}</h2>
+<p style="margin: 0 0 28px; font-size: 17px; color: #606575" data-k="shots.lead">{{ c("shots.lead") }}</p>
+<div data-list="shots.items" data-fixed style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px">
+{%- for shot in c("shots.items") %}
+<figure data-item style="margin: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="border: 1px solid #DDE1EA; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 16px rgba(32,33,40,0.05)"><img src="/assets/revoilo_landingpage/images/{{ shot_images[loop.index0] if loop.index0 < shot_images|length else shot_images[-1] }}" alt="{{ shot.alt }}" data-f="alt" data-attr="alt" style="display: block; width: 100%; height: auto"></div>
+<figcaption style="font-size: 16px; line-height: 1.7"><strong data-f="title" style="display: block; font-size: 18px">{{ shot.title }}</strong><span data-f="text" style="color: #606575">{{ shot.text }}</span></figcaption>
+</figure>
+{%- endfor %}
+</div>
+</section>
+
+<section style="background: #202128; color: #FFFFFF">
+<div class="lp-wrap" style="padding-top: 72px; padding-bottom: 72px">
+<h2 style="margin: 0 0 8px; font-size: 32px; font-weight: 700" data-k="compare.title">{{ c("compare.title") }}</h2>
+<p style="margin: 0 0 32px; font-size: 17px; color: #C9CBD6" data-k="compare.lead">{{ c("compare.lead") }}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px">
+<div style="border: 1px solid #3A3C47; border-radius: 16px; padding: 28px">
+<h3 style="margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #FFB4AB" data-k="compare.before_title">{{ c("compare.before_title") }}</h3>
+<ul data-list="compare.before" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 16px; color: #E4E5EC">
+{%- for item in c("compare.before") %}
+<li data-item>{{ item }}</li>
+{%- endfor %}
+</ul>
+</div>
+<div style="border: 1px solid #7357EF; background: rgba(115,87,239,0.14); border-radius: 16px; padding: 28px">
+<h3 style="margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #C8BCFF" data-k="compare.after_title">{{ c("compare.after_title") }}</h3>
+<ul data-list="compare.after" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 16px; color: #FFFFFF">
+{%- for item in c("compare.after") %}
+<li data-item>{{ item }}</li>
+{%- endfor %}
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section id="pricing" class="lp-anchor" style="background: #F8F9FC">
+<div class="lp-wrap" style="padding-top: 80px; padding-bottom: 80px">
+<div style="text-align: center; margin-bottom: 40px">
+<h2 style="margin: 0 0 8px; font-size: 34px; font-weight: 700" data-k="pricing.title">{{ c("pricing.title") }}</h2>
+<p style="margin: 0; font-size: 17px; color: #606575" data-k="pricing.note">{{ c("pricing.note") }}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: stretch">
+{%- for plan in ("starter", "growth", "enterprise") %}
+{%- set p = "plans." ~ plan ~ "." %}
+{%- set hot = plan == "growth" %}
+<div style="background: #FFFFFF; border: {{ '2px solid #7357EF' if hot else '1px solid #DDE1EA' }}; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px;{% if hot %} box-shadow: 0 20px 50px rgba(115,87,239,0.18);{% endif %} min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><div><h3 style="margin: 0; font-size: 22px; font-weight: 700" data-k="{{ p }}name">{{ c(p ~ "name") }}</h3><p style="margin: 6px 0 0; font-size: 15px; color: #606575" data-k="{{ p }}desc">{{ c(p ~ "desc") }}</p></div>{% if hot %}<span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #7357EF; padding: 5px 10px; border-radius: 999px; white-space: nowrap" data-k="{{ p }}badge">{{ c(p ~ "badge") }}</span>{% endif %}</div>
+<div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-height: 60px"><span style="font-size: {{ '40px' if c(p ~ 'period') else '30px' }}; font-weight: 700;{% if c(p ~ 'period') %} font-family: Inter, sans-serif;{% endif %}" data-k="{{ p }}price">{{ c(p ~ "price") }}</span><span style="font-size: 14px; color: #606575" data-k="{{ p }}period"{% if not c(p ~ "period") %} data-empty hidden{% endif %}>{{ c(p ~ "period") }}</span></div>
+<a href="#demo" style="text-align: center; font-size: 16px; font-weight: 600; {% if hot %}color: #FFFFFF; background: #7357EF; padding: 13px{% else %}color: #202128; border: 1px solid #DDE1EA; padding: 13px{% endif %}; border-radius: 10px" data-k="{{ p }}cta">{{ c(p ~ "cta") }}</a>
+<ul data-list="{{ p }}features" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 15px">
+{%- for item in c(p ~ "features") %}
+<li data-item{% if loop.first and plan != "starter" %} style="font-weight: 600"{% endif %}>{{ item }}</li>
+{%- endfor %}
+</ul>
+</div>
+{%- endfor %}
+</div>
+</div>
+</section>
+
+<section id="faq" class="lp-wrap lp-anchor" style="max-width: 880px; padding-top: 80px; padding-bottom: 80px">
+<h2 style="margin: 0 0 28px; font-size: 32px; font-weight: 700; text-align: center" data-k="faq.title">{{ c("faq.title") }}</h2>
+<div data-list="faq.items" style="display: flex; flex-direction: column; gap: 12px">
+{%- for item in c("faq.items") %}
+<details data-item style="border: 1px solid #DDE1EA; border-radius: 12px; padding: 18px 22px"{% if loop.first %} open{% endif %}>
+<summary data-f="q" style="font-size: 17px; font-weight: 600">{{ item.q }}</summary>
+<p data-f="a" style="margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #606575; white-space: pre-line">{{ item.a }}</p>
+</details>
+{%- endfor %}
+</div>
+</section>
+
+<section id="demo" class="lp-anchor" style="background: #7357EF; color: #FFFFFF">
+<div class="lp-wrap" style="padding-top: 72px; padding-bottom: 72px; display: flex; gap: 48px; align-items: center; flex-wrap: wrap">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-size: 36px; font-weight: 700; line-height: 1.35" data-k="demo.title">{{ c("demo.title") }}</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.8; color: #EDE8FF" data-k="demo.lead">{{ c("demo.lead") }}</p>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; color: #202128; border-radius: 16px; padding: 28px; box-sizing: border-box">
+{%- set label_style = "display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0" %}
+{%- set field_style = "font: inherit; font-weight: 400; padding: 12px; border: 1px solid #DDE1EA; border-radius: 8px" %}
+{%- set ltr_field = field_style ~ ("; text-align: right" if lang == "ar" else "") %}
+<form id="demoForm" class="lp-form" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px">
+<label style="{{ label_style }}"><span data-k="form.name">{{ c("form.name") }}</span><input required type="text" name="full_name" maxlength="120" autocomplete="name" style="{{ field_style }}"></label>
+<label style="{{ label_style }}"><span data-k="form.company">{{ c("form.company") }}</span><input required type="text" name="company" maxlength="120" autocomplete="organization" style="{{ field_style }}"></label>
+<label style="{{ label_style }}"><span data-k="form.email">{{ c("form.email") }}</span><input required type="email" name="email" maxlength="120" autocomplete="email"{% if lang == "ar" %} dir="ltr"{% endif %} style="{{ ltr_field }}"></label>
+<label style="{{ label_style }}"><span data-k="form.phone">{{ c("form.phone") }}</span><input type="tel" name="phone" maxlength="30" autocomplete="tel"{% if lang == "ar" %} dir="ltr"{% endif %} placeholder="{{ c('form.phone_placeholder') }}" data-k="form.phone_placeholder" data-attr="placeholder" style="{{ ltr_field }}"></label>
+<label style="{{ label_style }}"><span data-k="form.team_size">{{ c("form.team_size") }}</span><select name="team_size" style="{{ field_style }}; background: #FFFFFF"><option value="1-5" data-k="form.team_1_5" data-panel>{{ c("form.team_1_5") }}</option><option value="6-20" data-k="form.team_6_20" data-panel>{{ c("form.team_6_20") }}</option><option value="21+" data-k="form.team_21" data-panel>{{ c("form.team_21") }}</option></select></label>
+<label style="{{ label_style }}"><span data-k="form.plan">{{ c("form.plan") }}</span><select name="plan" style="{{ field_style }}; background: #FFFFFF"><option value="undecided" data-k="form.plan_undecided" data-panel>{{ c("form.plan_undecided") }}</option><option value="starter" data-k="form.plan_starter" data-panel>{{ c("form.plan_starter") }}</option><option value="growth" data-k="form.plan_growth" data-panel>{{ c("form.plan_growth") }}</option><option value="enterprise" data-k="form.plan_enterprise" data-panel>{{ c("form.plan_enterprise") }}</option></select></label>
+<div class="lp-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<p id="demoErr" hidden role="alert" style="grid-column: 1 / -1; margin: 0; font-size: 14px; color: #B42318; background: #FEF3F2; padding: 10px 14px; border-radius: 8px"></p>
+<button type="submit" style="grid-column: 1 / -1; font: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; background: #202128; border: 0; padding: 14px; border-radius: 10px; cursor: pointer" data-k="form.submit">{{ c("form.submit") }}</button>
+<p style="grid-column: 1 / -1; margin: 0; font-size: 13px; color: #606575"><span data-k="form.consent">{{ c("form.consent") }}</span> <a href="{{ urls.privacy }}" data-k="form.consent_link">{{ c("form.consent_link") }}</a>.</p>
+</form>
+<div id="demoOk" hidden data-edit-show role="status" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 4px">
+<span style="width: 48px; height: 48px; border-radius: 50%; background: #EAF7EF; display: inline-flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16734B" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+<h3 style="margin: 0; font-size: 22px; font-weight: 700" data-k="demo.ok_title">{{ c("demo.ok_title") }}</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.8; color: #606575" data-k="demo.ok_text">{{ c("demo.ok_text") }}</p>
+<button type="button" id="demoAgain" style="font: inherit; font-size: 15px; font-weight: 600; color: #7357EF; background: none; border: 0; padding: 10px 0; cursor: pointer" data-k="demo.again">{{ c("demo.again") }}</button>
+</div>
+<div hidden>
+<span data-k="demo.msg_busy" data-panel>{{ c("demo.msg_busy") }}</span>
+<span data-k="demo.msg_fail" data-panel>{{ c("demo.msg_fail") }}</span>
+<span data-k="demo.msg_many" data-panel>{{ c("demo.msg_many") }}</span>
+</div>
+</div>
+</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="lp-msg">{{ form_messages | tojson }}</script>
+<script>{const f=document.getElementById('demoForm'),ok=document.getElementById('demoOk'),err=document.getElementById('demoErr');
+const LANG=document.documentElement.lang==='en'?'en':'ar',t0=Date.now();
+const MSG=JSON.parse(document.getElementById('lp-msg').textContent);
+if(f){const btn=f.querySelector('button[type=submit]'),label=btn.textContent;
+f.addEventListener('submit',async e=>{e.preventDefault();if(!f.reportValidity())return;
+err.hidden=true;btn.disabled=true;btn.textContent=MSG.busy;
+const body=new URLSearchParams(new FormData(f));body.set('lang',LANG);body.set('elapsed',Math.round((Date.now()-t0)/1000));
+try{const r=await fetch('/api/method/revoilo_landingpage.api.request_demo',{method:'POST',body,credentials:'omit',headers:{Accept:'application/json'}});
+if(!r.ok)throw r.status;f.hidden=true;ok.hidden=false}
+catch(s){err.textContent=s===429?MSG.many:MSG.fail;err.hidden=false}
+finally{btn.disabled=false;btn.textContent=label}});
+document.getElementById('demoAgain').addEventListener('click',()=>{f.reset();ok.hidden=true;f.hidden=false})}}</script>
+{% endblock %}
