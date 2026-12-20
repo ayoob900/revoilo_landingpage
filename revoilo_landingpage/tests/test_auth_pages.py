@@ -39,9 +39,11 @@ class TestLoginPage(AuthPageCase):
 		self.assertIn('lang="ar"', html)
 		self.assertIn('dir="rtl"', html)
 		self.assertRevoiloOnly(html)
-		self.assertIn("/#demo", html)  # #signup goes to the demo form
-		for view in ('data-view="login"', 'data-view="forgot"', 'data-view="code"'):
+		for view in ('data-view="login"', 'data-view="code"'):
 			self.assertIn(view, html)
+		# Sign-in only: no forgot-password and no sign-up (user's decision).
+		for gone in ('data-view="forgot"', "#forgot", "#signup", "reset_password", "sign_up", "#demo"):
+			self.assertNotIn(gone, html)
 
 	def test_login_english_keeps_redirect(self):
 		status, html, _ = _page("/login", "lang=en&redirect-to=/app/lead")
@@ -73,6 +75,7 @@ class TestPasswordAnd404Pages(AuthPageCase):
 		self.assertIn('name="confirm_password"', html)
 		self.assertNotIn('name="old_password"', html)
 		self.assertIn('"abc"', html)  # the key, passed to the page script as JSON
+		self.assertNotIn("#forgot", html)  # no forgot-password page to send people to
 
 	def test_update_password_signed_in(self):
 		status, html, _ = _page("/update-password", "lang=en", user="Administrator")

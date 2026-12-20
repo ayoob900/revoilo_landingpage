@@ -1,6 +1,6 @@
 {% extends "revoilo_landingpage/templates/landing/auth_base.html" %}
-{#- Revoilo team sign-in (replaces Frappe's /login). Views: login, forgot (#forgot), code (two-factor).
-    #signup goes to the demo request form: there is no self sign-up on revoilo.com. -#}
+{#- Revoilo team sign-in (replaces Frappe's /login). Views: login, code (two-factor).
+    Sign-in only: no forgot-password and no sign-up (user's decision). -#}
 {% block card %}
 <section data-view="login">
 <h1>{{ t.login_title|e }}</h1>
@@ -9,20 +9,9 @@
 <form id="login-form" novalidate>
 <label class="au-field"><span>{{ t.email|e }}</span><input type="email" name="usr" id="login-email" autocomplete="username" dir="ltr" required></label>
 <label class="au-field"><span>{{ t.password|e }}</span><span class="au-input"><input type="password" name="pwd" id="login-password" class="au-has-toggle" autocomplete="current-password" dir="ltr" required><button type="button" class="au-toggle" data-toggle-for="login-password">{{ t.show|e }}</button></span></label>
-<p class="au-row"><a href="#forgot" data-go="forgot">{{ t.forgot_link|e }}</a></p>
+<div style="height: 8px"></div>
 <button type="submit" class="au-btn">{{ t.sign_in|e }}</button>
 </form>
-</section>
-
-<section data-view="forgot" hidden>
-<h1>{{ t.forgot_title|e }}</h1>
-<p class="au-lead">{{ t.forgot_lead|e }}</p>
-<p class="au-msg" id="forgot-msg" role="alert" hidden></p>
-<form id="forgot-form" novalidate>
-<label class="au-field"><span>{{ t.email|e }}</span><input type="email" name="user" id="forgot-email" autocomplete="username" dir="ltr" required></label>
-<button type="submit" class="au-btn">{{ t.send_link|e }}</button>
-</form>
-<p class="au-foot"><a href="#" data-go="login">{{ t.back|e }}</a></p>
 </section>
 
 <section data-view="code" hidden>
@@ -42,8 +31,6 @@
 (() => {
   const T = {{ t|tojson }};
   const REDIRECT = AU.safePath({{ redirect_to|tojson }});
-  const DEMO = {{ (home_url ~ '#demo')|tojson }};
-  if (location.hash === '#signup') { location.replace(DEMO); return; }
 
   const views = [...document.querySelectorAll('[data-view]')];
   const show = name => {
@@ -51,14 +38,8 @@
     const first = document.querySelector(`[data-view="${name}"] input`);
     if (first) first.focus();
   };
-  const fromHash = () => show(location.hash === '#forgot' ? 'forgot' : 'login');
-  document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    history.replaceState(null, '', a.dataset.go === 'forgot' ? '#forgot' : location.pathname + location.search);
-    show(a.dataset.go);
-  }));
-  window.addEventListener('hashchange', () => { if (location.hash === '#signup') location.replace(DEMO); else fromHash(); });
-  fromHash();
+  document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.dataset.go); }));
+  show('login');
   AU.toggles(T);
 
   let tmpId = '';
@@ -111,17 +92,6 @@
     submit(codeForm, codeMsg, T.signing_in, async () => handle(await AU.post('/api/method/login', {otp, tmp_id: tmpId}), codeMsg));
   });
 
-  const forgotForm = document.getElementById('forgot-form'), forgotMsg = document.getElementById('forgot-msg');
-  forgotForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const user = forgotForm.user.value.trim();
-    if (!user) { AU.say(forgotMsg, T.required); return; }
-    submit(forgotForm, forgotMsg, T.sending, async () => {
-      const res = await AU.post('/api/method/frappe.core.doctype.user.user.reset_password', {user});
-      // Always the same answer, whether or not the email has an account.
-      if (res.status === 429) AU.say(forgotMsg, T.too_many); else AU.say(forgotMsg, T.sent, true);
-    });
-  });
 })();
 </script>
 {% endblock %}

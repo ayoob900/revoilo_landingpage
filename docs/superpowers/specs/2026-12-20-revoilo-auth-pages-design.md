@@ -84,3 +84,10 @@ that page is already Revoilo's and is not changed here.
 ## Left to the builder
 
 Exact wording in both languages, page layout details, the shape of the code step.
+
+## Change after approval (user, 20 Dec 2026)
+
+The sign-in page has **no forgot-password and no sign-up**: `/login` only signs people in (with the two-factor
+code step if 2FA is on). `/update-password` stays, for reset links an administrator sends and for changing a
+password while signed in; a bad or used link tells the person to ask an administrator for a new one. This
+replaces the "Forgot password" goal and the "Sign-up → `/#demo`" decision above.
