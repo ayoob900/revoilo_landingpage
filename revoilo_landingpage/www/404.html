@@ -1,0 +1,6 @@
+{% extends "revoilo_landingpage/templates/landing/auth_base.html" %}
+{% block card %}
+<h1>{{ t.not_found_title|e }}</h1>
+<p class="au-lead">{{ t.not_found_lead|e }}</p>
+<a class="au-btn" style="display: block; text-align: center; color: #FFFFFF" href="{{ home_url|e }}">{{ t.back_home|e }}</a>
+{% endblock %}

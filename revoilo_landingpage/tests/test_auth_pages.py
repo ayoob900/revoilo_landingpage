@@ -26,7 +26,8 @@ class AuthPageCase(IntegrationTestCase):
 		lower = html.lower()
 		for word in FORBIDDEN:
 			self.assertNotIn(word, lower)
-		self.assertNotRegex(lower, r"\bfrappe\b(?![\w.-]*\.(?:core|www)\.)")  # no visible "Frappe" (API paths allowed)
+		# No "Frappe" anywhere, except the API paths and the CSRF header name the page script must use.
+		self.assertNotRegex(lower, r"(?<!x-)\bfrappe\b(?![\w.-]*\.(?:core|www)\.)")
 		self.assertIn(install.FAVICON, html)
 		self.assertIn("/assets/revoilo_landingpage/images/logo.png", html)
 
@@ -61,3 +62,31 @@ class TestLoginPage(AuthPageCase):
 		self.assertIn(status, (301, 302, 303, 307))
 		self.assertTrue(headers.get("Location"))
 		self.assertNotIn("/login", headers.get("Location"))
+
+
+class TestPasswordAnd404Pages(AuthPageCase):
+	def test_update_password_with_key(self):
+		status, html, _ = _page("/update-password", "key=abc")
+		self.assertEqual(status, 200)
+		self.assertRevoiloOnly(html)
+		self.assertIn('name="new_password"', html)
+		self.assertIn('name="confirm_password"', html)
+		self.assertNotIn('name="old_password"', html)
+		self.assertIn('"abc"', html)  # the key, passed to the page script as JSON
+
+	def test_update_password_signed_in(self):
+		status, html, _ = _page("/update-password", "lang=en", user="Administrator")
+		self.assertEqual(status, 200)
+		self.assertIn('lang="en"', html)
+		self.assertRevoiloOnly(html)
+		self.assertIn('name="old_password"', html)
+
+	def test_404_is_revoilo(self):
+		status, html, _ = _page("/no-such-page-xyz")
+		self.assertEqual(status, 404)
+		self.assertIn('lang="ar"', html)
+		self.assertRevoiloOnly(html)
+		status, html, _ = _page("/en/no-such-page")
+		self.assertEqual(status, 404)
+		self.assertIn('lang="en"', html)
+		self.assertRevoiloOnly(html)
