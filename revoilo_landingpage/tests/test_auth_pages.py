@@ -1,0 +1,63 @@
+import re
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import set_request
+from frappe.website.serve import get_response
+
+from revoilo_landingpage import install
+
+# Branding that must not appear on the Revoilo sign-in pages.
+FORBIDDEN = ("erpnext", "frappe-favicon", "erpnext-logo", "login with email link", "powered by", "/assets/frappe/")
+
+
+def _page(path, query="", user="Guest"):
+	set_request(method="GET", path=path, query_string=query)
+	frappe.set_user(user)
+	try:
+		response = get_response(path)
+		return response.status_code, response.get_data(as_text=True), response.headers
+	finally:
+		frappe.set_user("Administrator")
+
+
+class AuthPageCase(IntegrationTestCase):
+	def assertRevoiloOnly(self, html):
+		lower = html.lower()
+		for word in FORBIDDEN:
+			self.assertNotIn(word, lower)
+		self.assertNotRegex(lower, r"\bfrappe\b(?![\w.-]*\.(?:core|www)\.)")  # no visible "Frappe" (API paths allowed)
+		self.assertIn(install.FAVICON, html)
+		self.assertIn("/assets/revoilo_landingpage/images/logo.png", html)
+
+
+class TestLoginPage(AuthPageCase):
+	def test_login_is_revoilo_only(self):
+		status, html, _ = _page("/login")
+		self.assertEqual(status, 200)
+		self.assertIn('lang="ar"', html)
+		self.assertIn('dir="rtl"', html)
+		self.assertRevoiloOnly(html)
+		self.assertIn("/#demo", html)  # #signup goes to the demo form
+		for view in ('data-view="login"', 'data-view="forgot"', 'data-view="code"'):
+			self.assertIn(view, html)
+
+	def test_login_english_keeps_redirect(self):
+		status, html, _ = _page("/login", "lang=en&redirect-to=/app/lead")
+		self.assertEqual(status, 200)
+		self.assertIn('lang="en"', html)
+		self.assertIn('dir="ltr"', html)
+		self.assertRevoiloOnly(html)
+		switch = re.search(r'<a[^>]+data-lang-switch[^>]+href="([^"]+)"', html).group(1)
+		self.assertIn("redirect-to=%2Fapp%2Flead", switch)
+		self.assertNotIn("lang=en", switch)
+
+	def test_redirect_to_is_sanitized(self):
+		_, html, _ = _page("/login", "redirect-to=https://evil.com/x")
+		self.assertNotIn("evil.com", html)
+
+	def test_signed_in_user_is_forwarded(self):
+		status, _, headers = _page("/login", user="Administrator")
+		self.assertIn(status, (301, 302, 303, 307))
+		self.assertTrue(headers.get("Location"))
+		self.assertNotIn("/login", headers.get("Location"))

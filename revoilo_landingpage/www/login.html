@@ -1,0 +1,127 @@
+{% extends "revoilo_landingpage/templates/landing/auth_base.html" %}
+{#- Revoilo team sign-in (replaces Frappe's /login). Views: login, forgot (#forgot), code (two-factor).
+    #signup goes to the demo request form: there is no self sign-up on revoilo.com. -#}
+{% block card %}
+<section data-view="login">
+<h1>{{ t.login_title|e }}</h1>
+<p class="au-lead">{{ t.login_lead|e }} <a href="{{ customer_url|e }}">{{ t.customer_link|e }}</a></p>
+<p class="au-msg" id="login-msg" role="alert" hidden></p>
+<form id="login-form" novalidate>
+<label class="au-field"><span>{{ t.email|e }}</span><input type="email" name="usr" id="login-email" autocomplete="username" dir="ltr" required></label>
+<label class="au-field"><span>{{ t.password|e }}</span><span class="au-input"><input type="password" name="pwd" id="login-password" class="au-has-toggle" autocomplete="current-password" dir="ltr" required><button type="button" class="au-toggle" data-toggle-for="login-password">{{ t.show|e }}</button></span></label>
+<p class="au-row"><a href="#forgot" data-go="forgot">{{ t.forgot_link|e }}</a></p>
+<button type="submit" class="au-btn">{{ t.sign_in|e }}</button>
+</form>
+</section>
+
+<section data-view="forgot" hidden>
+<h1>{{ t.forgot_title|e }}</h1>
+<p class="au-lead">{{ t.forgot_lead|e }}</p>
+<p class="au-msg" id="forgot-msg" role="alert" hidden></p>
+<form id="forgot-form" novalidate>
+<label class="au-field"><span>{{ t.email|e }}</span><input type="email" name="user" id="forgot-email" autocomplete="username" dir="ltr" required></label>
+<button type="submit" class="au-btn">{{ t.send_link|e }}</button>
+</form>
+<p class="au-foot"><a href="#" data-go="login">{{ t.back|e }}</a></p>
+</section>
+
+<section data-view="code" hidden>
+<h1>{{ t.code_title|e }}</h1>
+<p class="au-lead" id="code-lead">{{ t.code_lead|e }}</p>
+<p class="au-msg" id="code-msg" role="alert" hidden></p>
+<form id="code-form" novalidate>
+<label class="au-field"><span>{{ t.code|e }}</span><input type="text" name="otp" id="code-input" inputmode="numeric" autocomplete="one-time-code" dir="ltr" required></label>
+<button type="submit" class="au-btn">{{ t.verify|e }}</button>
+</form>
+<p class="au-foot"><a href="#" data-go="login">{{ t.back|e }}</a></p>
+</section>
+{% endblock %}
+
+{% block script %}
+<script>
+(() => {
+  const T = {{ t|tojson }};
+  const REDIRECT = AU.safePath({{ redirect_to|tojson }});
+  const DEMO = {{ (home_url ~ '#demo')|tojson }};
+  if (location.hash === '#signup') { location.replace(DEMO); return; }
+
+  const views = [...document.querySelectorAll('[data-view]')];
+  const show = name => {
+    views.forEach(v => { v.hidden = v.dataset.view !== name; });
+    const first = document.querySelector(`[data-view="${name}"] input`);
+    if (first) first.focus();
+  };
+  const fromHash = () => show(location.hash === '#forgot' ? 'forgot' : 'login');
+  document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    history.replaceState(null, '', a.dataset.go === 'forgot' ? '#forgot' : location.pathname + location.search);
+    show(a.dataset.go);
+  }));
+  window.addEventListener('hashchange', () => { if (location.hash === '#signup') location.replace(DEMO); else fromHash(); });
+  fromHash();
+  AU.toggles(T);
+
+  let tmpId = '';
+  const go = path => { location.href = AU.safePath(path) || '/desk'; };
+
+  // Answers of /api/method/login, handled like the standard sign-in page does.
+  function handle(res, msgEl) {
+    const d = res.json || {};
+    if (res.status === 200) {
+      if (d.verification && d.message !== 'Logged In') {
+        tmpId = d.tmp_id || '';
+        document.cookie = 'tmp_id=' + encodeURIComponent(tmpId) + '; path=/; SameSite=Lax';
+        const prompt = d.verification.prompt;
+        if (prompt) document.getElementById('code-lead').textContent = String(prompt).replace(/<[^>]+>/g, '');
+        show('code');
+        return;
+      }
+      if (d.message === 'Logged In') { AU.say(msgEl, T.signed_in, true); go(REDIRECT || d.home_page); return; }
+      if (d.message === 'Password Reset') { AU.say(msgEl, T.expired, true); return; }
+      if (d.message === 'No App') { go(AU.safePath(d.redirect_to) || REDIRECT || d.home_page); return; }
+      AU.say(msgEl, T.error); return;
+    }
+    if (res.status === 401) { AU.say(msgEl, msgEl.id === 'code-msg' ? T.bad_code : T.bad_login); return; }
+    if (res.status === 429) { AU.say(msgEl, T.too_many); return; }
+    AU.say(msgEl, T.error);
+  }
+
+  async function submit(form, msgEl, label, data) {
+    const btn = form.querySelector('button[type=submit]');
+    const idle = btn.textContent;
+    btn.disabled = true; btn.textContent = label; msgEl.hidden = true;
+    try { return await data(); }
+    catch (e) { AU.say(msgEl, T.error); }
+    finally { btn.disabled = false; btn.textContent = idle; }
+  }
+
+  const loginForm = document.getElementById('login-form'), loginMsg = document.getElementById('login-msg');
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const usr = loginForm.usr.value.trim(), pwd = loginForm.pwd.value;
+    if (!usr || !pwd) { AU.say(loginMsg, T.required); return; }
+    submit(loginForm, loginMsg, T.signing_in, async () => handle(await AU.post('/api/method/login', {usr, pwd}), loginMsg));
+  });
+
+  const codeForm = document.getElementById('code-form'), codeMsg = document.getElementById('code-msg');
+  codeForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const otp = codeForm.otp.value.trim();
+    if (!otp) { AU.say(codeMsg, T.code_required); return; }
+    submit(codeForm, codeMsg, T.signing_in, async () => handle(await AU.post('/api/method/login', {otp, tmp_id: tmpId}), codeMsg));
+  });
+
+  const forgotForm = document.getElementById('forgot-form'), forgotMsg = document.getElementById('forgot-msg');
+  forgotForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const user = forgotForm.user.value.trim();
+    if (!user) { AU.say(forgotMsg, T.required); return; }
+    submit(forgotForm, forgotMsg, T.sending, async () => {
+      const res = await AU.post('/api/method/frappe.core.doctype.user.user.reset_password', {user});
+      // Always the same answer, whether or not the email has an account.
+      if (res.status === 429) AU.say(forgotMsg, T.too_many); else AU.say(forgotMsg, T.sent, true);
+    });
+  });
+})();
+</script>
+{% endblock %}

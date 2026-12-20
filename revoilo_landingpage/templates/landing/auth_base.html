@@ -1,0 +1,100 @@
+<!doctype html>
+{#- Layout of the Revoilo sign-in, password and 404 pages (they replace Frappe's). Context from
+    content/auth_text.page_context. Frappe's web Jinja does not autoescape: escape every value. -#}
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ t.brand|e }} | {{ title|e }}</title>
+<link rel="icon" href="{{ favicon|e }}" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #F7F8FB; color: #202128; font-family: {% if lang == "ar" %}'IBM Plex Sans Arabic', Tahoma{% else %}Inter, 'IBM Plex Sans Arabic'{% endif %}, system-ui, sans-serif; }
+a { color: #7357EF; text-decoration: none; } a:hover { color: #5135C1; }
+.au-header { background: #FFFFFF; border-bottom: 1px solid #EEF0F5; }
+.au-header-in { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.au-logo { height: 36px; width: auto; display: block; }
+.au-nav { display: flex; align-items: center; gap: 12px; }
+.au-nav a { font-size: 14px; font-weight: 500; color: #606575; padding: 8px 6px; }
+.au-nav a.au-switch { font-family: {% if lang == "ar" %}Inter{% else %}'IBM Plex Sans Arabic'{% endif %}, sans-serif; }
+.au-main { min-height: calc(100vh - 66px); display: flex; align-items: flex-start; justify-content: center; padding: 56px 20px 72px; }
+.au-card { width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid #E6E8EF; border-radius: 16px; padding: 32px 28px; box-shadow: 0 12px 32px rgba(32, 33, 40, 0.06); }
+.au-card h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; font-weight: 700; }
+.au-lead { margin: 0 0 24px; font-size: 15px; line-height: 1.7; color: #606575; }
+.au-field { display: block; margin-bottom: 16px; }
+.au-field > span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #3A3D48; }
+.au-input { position: relative; }
+.au-field input { width: 100%; font: inherit; font-size: 15px; padding: 11px 14px; border: 1px solid #DDE1EA; border-radius: 8px; background: #FFFFFF; color: #202128; }
+.au-field input:focus { outline: 2px solid #7357EF; outline-offset: 0; border-color: #7357EF; }
+.au-field input[dir="ltr"] { text-align: left; }
+.au-toggle { position: absolute; top: 50%; inset-inline-end: 8px; transform: translateY(-50%); border: 0; background: none; color: #7357EF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px; }
+.au-input input.au-has-toggle { padding-inline-end: 64px; }
+.au-row { display: flex; justify-content: flex-end; margin: -6px 0 18px; font-size: 14px; }
+.au-btn { width: 100%; font: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; background: #7357EF; border: 0; border-radius: 8px; padding: 12px 16px; cursor: pointer; }
+.au-btn:hover { background: #5135C1; } .au-btn:disabled { opacity: 0.65; cursor: wait; }
+.au-msg { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+.au-msg.au-error { background: #FEF3F2; color: #B42318; }
+.au-msg.au-ok { background: #ECFDF3; color: #067647; }
+.au-hint { margin: -8px 0 16px; font-size: 13px; color: #606575; }
+.au-hint.au-bad { color: #B42318; }
+.au-foot { margin: 20px 0 0; font-size: 14px; text-align: center; color: #606575; }
+@media (max-width: 480px) {
+  .au-header-in { padding: 12px 16px; }
+  .au-logo { height: 30px; }
+  .au-main { padding: 28px 16px 48px; }
+  .au-card { padding: 24px 18px; border-radius: 12px; }
+  .au-card h1 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<header class="au-header"><div class="au-header-in">
+<a href="{{ home_url|e }}" aria-label="{{ t.home|e }}"><img class="au-logo" src="{{ logo|e }}" alt="{{ t.brand|e }}"></a>
+<nav class="au-nav">
+{%- if switch_url %}<a class="au-switch" data-lang-switch href="{{ switch_url|e }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}">{{ t.switch|e }}</a>{% endif %}
+<a href="{{ home_url|e }}">{{ t.home|e }}</a>
+</nav>
+</div></header>
+<main class="au-main"><div class="au-card">
+{% block card %}{% endblock %}
+</div></main>
+<script>
+// Shared helpers for the auth pages.
+window.AU = {
+  post: async (url, data, headers) => {
+    const r = await fetch(url, {method: 'POST', body: new URLSearchParams(data), credentials: 'same-origin',
+      headers: Object.assign({Accept: 'application/json'}, headers || {})});
+    let json = {};
+    try { json = await r.json(); } catch (e) { /* not JSON */ }
+    return {status: r.status, json};
+  },
+  // Only a path on this site: never another host (also checked on the server).
+  safePath: p => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/\\')) ? p : '',
+  say: (el, text, ok) => { el.textContent = text; el.className = 'au-msg ' + (ok ? 'au-ok' : 'au-error'); el.hidden = !text; },
+  // The server's own message text for an error answer, as plain text.
+  serverText: json => {
+    try {
+      const list = JSON.parse(json._server_messages || '[]').map(m => JSON.parse(m).message);
+      if (list.length) return list.join(' ').replace(/<[^>]+>/g, '');
+    } catch (e) { /* fall through */ }
+    return typeof json.message === 'string' ? json.message.replace(/<[^>]+>/g, '') : '';
+  },
+  toggles: (T) => document.querySelectorAll('[data-toggle-for]').forEach(b => {
+    const input = document.getElementById(b.dataset.toggleFor);
+    b.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.textContent = show ? T.hide : T.show;
+    });
+  }),
+};
+</script>
+{% block script %}{% endblock %}
+</body>
+</html>
