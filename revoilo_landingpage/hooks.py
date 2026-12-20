@@ -70,6 +70,11 @@ app_license = "mit"
 # Arabic landing page (www/ar.html) is the site root; English lives under /en
 home_page = "ar"
 
+required_apps = ["erpnext"]
+
+after_install = "revoilo_landingpage.install.after_install"
+after_migrate = "revoilo_landingpage.install.after_migrate"
+
 # website user home page (by Role)
 # role_home_page = {
 # 	"Role": "home_page"

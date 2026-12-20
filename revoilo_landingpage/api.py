@@ -6,11 +6,13 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, escape_html, validate_email_address
 
+from revoilo_landingpage import leads
+
 # Who receives demo requests. Override per site with `demo_request_recipients` in site_config.json.
 DEFAULT_RECIPIENTS = ["ayoub.revoilo@gmail.com"]
 
-TEAM_SIZES = {"1-5", "6-20", "20+"}
-PLANS = {"undecided", "basic", "growth", "enterprise"}
+TEAM_SIZES = {"1-5", "6-20", "21+"}
+PLANS = {"undecided", "starter", "growth", "enterprise"}
 
 MIN_FILL_SECONDS = 3  # humans need longer than this to fill the form
 MAX_EMAILS_PER_HOUR = 50  # email ceiling per site; requests beyond it are kept, not emailed
@@ -91,9 +93,18 @@ def request_demo(
 	if count > MAX_SAVED_PER_HOUR:
 		# Flood: stop writing to the database at all.
 		frappe.throw("Too many requests", frappe.TooManyRequestsError)
+	# The Lead is the record of the request: save it first, so a failing email can't lose it.
+	try:
+		leads.save_request(data)
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(
+			title=f"Demo request not saved as Lead: {data['company']}"[:140],
+			message=json.dumps(data, ensure_ascii=False, indent=2) + "\n\n" + frappe.get_traceback(),
+		)
 	if count > MAX_EMAILS_PER_HOUR:
-		# Unusual volume: still accept real visitors, just stop emailing and keep the request.
-		_keep_request(data, "Demo request not emailed (hourly email limit reached)")
+		# Unusual volume: still accept real visitors, just stop emailing.
 		return {"ok": True}
 	try:
 		frappe.sendmail(
@@ -103,17 +114,8 @@ def request_demo(
 			reply_to=data["email"],
 		)
 	except Exception:
-		# Email is not set up or failed: keep the request in the Error Log so it is never lost,
-		# and still thank the visitor.
+		# Email is not set up or failed: the Lead is already saved, so just thank the visitor.
 		frappe.db.rollback()
 		frappe.clear_messages()  # do not leak server setup messages to the visitor
-		_keep_request(data, "Demo request not emailed", frappe.get_traceback())
 	return {"ok": True}
 
-
-def _keep_request(data, reason, details=""):
-	"""Save a demo request in the Error Log so it is never lost."""
-	frappe.log_error(
-		title=f"{reason}: {data['company']}"[:140],
-		message=json.dumps(data, ensure_ascii=False, indent=2) + ("\n\n" + details if details else ""),
-	)
