@@ -59,6 +59,11 @@ class TestLoginPage(AuthPageCase):
 		_, html, _ = _page("/login", "redirect-to=https://evil.com/x")
 		self.assertNotIn("evil.com", html)
 
+	def test_login_html_address_is_revoilo_too(self):
+		status, html, _ = _page("/login.html")
+		self.assertEqual(status, 200)
+		self.assertRevoiloOnly(html)
+
 	def test_signed_in_user_is_forwarded(self):
 		status, _, headers = _page("/login", user="Administrator")
 		self.assertIn(status, (301, 302, 303, 307))
@@ -69,8 +74,8 @@ class TestLoginPage(AuthPageCase):
 class TestPasswordAnd404(AuthPageCase):
 	def test_update_password_goes_to_login(self):
 		# Sign-in only (user's decision): no password page, and Frappe's must not show either.
-		for query, user in (("key=abc", "Guest"), ("", "Guest")):
-			status, _, headers = _page("/update-password", query, user=user)
+		for path, query in (("/update-password", "key=abc"), ("/update-password", ""), ("/update-password.html", "key=abc")):
+			status, _, headers = _page(path, query)
 			self.assertIn(status, (301, 302, 303, 307, 308))
 			self.assertTrue(headers.get("Location", "").endswith("/login"), headers.get("Location"))
 

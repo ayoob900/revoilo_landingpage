@@ -38,6 +38,9 @@ def ensure_brand() -> None:
 	)
 	_brand("System Settings", {"app_name": BRAND_NAME})
 	_brand("Navbar Settings", {"app_logo": ICON})
+	# Sign-in only (user's decision): no sign-up and no email-link sign-in, on the server as well.
+	frappe.db.set_single_value("Website Settings", "disable_signup", 1)
+	frappe.db.set_single_value("System Settings", "login_with_email_link", 0)
 	# Read from the defaults table by the email builder; the System Settings field mirrors it.
 	frappe.db.set_single_value("System Settings", "disable_standard_email_footer", 1)
 	frappe.db.set_default("disable_standard_email_footer", 1)

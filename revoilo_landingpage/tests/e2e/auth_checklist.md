@@ -13,6 +13,7 @@ Checks:
 1. `/login` in Arabic and English: no "Frappe"/"ERPNext" text, Revoilo favicon.
 2. Wrong password → Arabic error, still on `/login`.
 3. Right password with `redirect-to=/app/lead` → goes to `/app/lead`, signed in.
+3b. No `redirect-to` → the page Frappe's sign-in answer names (`redirect_to`, else `home_page`).
 4. `redirect-to` pointing at another site → never followed.
 5. `#forgot`, `#signup` and `/update-password` all end on the sign-in form; no forgot or sign-up links.
 6. 404 page: Arabic, and English for `/en/...` addresses, status 404.

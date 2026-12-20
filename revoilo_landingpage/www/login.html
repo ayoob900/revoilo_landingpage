@@ -43,7 +43,9 @@
   AU.toggles(T);
 
   let tmpId = '';
-  const go = path => { location.href = AU.safePath(path) || '/desk'; };
+  // A page on this site from the server's answer. Home pages may come without a leading slash ("app/lead").
+  const local = p => AU.safePath(p) || ((typeof p === 'string' && p && !/^[a-z][a-z0-9+.-]*:/i.test(p)) ? AU.safePath('/' + p) : '');
+  const go = (...choices) => { location.href = choices.map(local).find(Boolean) || '/desk'; };
 
   // Answers of /api/method/login, handled like the standard sign-in page does.
   function handle(res, msgEl) {
@@ -57,9 +59,9 @@
         show('code');
         return;
       }
-      if (d.message === 'Logged In') { AU.say(msgEl, T.signed_in, true); go(REDIRECT || d.home_page); return; }
+      if (d.message === 'Logged In') { AU.say(msgEl, T.signed_in, true); go(REDIRECT, d.redirect_to, d.home_page); return; }
       if (d.message === 'Password Reset') { AU.say(msgEl, T.expired); return; }
-      if (d.message === 'No App') { go(AU.safePath(d.redirect_to) || REDIRECT || d.home_page); return; }
+      if (d.message === 'No App') { go(d.redirect_to, REDIRECT, d.home_page); return; }
       AU.say(msgEl, T.error); return;
     }
     if (res.status === 401) { AU.say(msgEl, msgEl.id === 'code-msg' ? T.bad_code : T.bad_login); return; }

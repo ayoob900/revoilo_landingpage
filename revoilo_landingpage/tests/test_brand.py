@@ -6,7 +6,11 @@ from frappe.tests import IntegrationTestCase
 from revoilo_landingpage import install
 
 WS, SS, NB = "Website Settings", "System Settings", "Navbar Settings"
-FIELDS = {WS: ("app_name", "app_logo", "favicon", "splash_image"), SS: ("app_name", "disable_standard_email_footer"), NB: ("app_logo",)}
+FIELDS = {
+	WS: ("app_name", "app_logo", "favicon", "splash_image", "disable_signup"),
+	SS: ("app_name", "disable_standard_email_footer", "login_with_email_link"),
+	NB: ("app_logo",),
+}
 
 
 class TestBrand(IntegrationTestCase):
@@ -48,3 +52,11 @@ class TestBrand(IntegrationTestCase):
 		public = Path(__file__).parents[1] / "public"
 		for url in (install.ICON, install.FAVICON):
 			self.assertTrue((public / url.split("/assets/revoilo_landingpage/", 1)[1]).is_file(), url)
+
+	def test_sign_in_only_on_the_server(self):
+		# Sign-up and email-link sign-in are off on the server too, not only hidden on the page.
+		frappe.db.set_single_value(WS, "disable_signup", 0)
+		frappe.db.set_single_value(SS, "login_with_email_link", 1)
+		install.ensure_brand()
+		self.assertEqual(frappe.db.get_single_value(WS, "disable_signup"), 1)
+		self.assertEqual(frappe.db.get_single_value(SS, "login_with_email_link"), 0)

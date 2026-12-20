@@ -53,6 +53,18 @@ async (page) => {
     check('3 sign in + redirect-to', first3.pathname === '/app/lead' && user3 === EMAIL, `${first3.pathname} as ${user3}`);
     await ctx.close(); open.pop();
 
+    // 3b. No redirect-to → the page the server's sign-in answer names (redirect_to, else home_page).
+    ({ctx, p} = await fresh()); open.push(ctx);
+    await p.goto(BASE + '/login', {waitUntil: 'load'});
+    const answer = p.waitForResponse(r => r.url().endsWith('/api/method/login'));
+    const nav3b = p.waitForRequest(r => r.isNavigationRequest() && !r.url().includes('/login'));
+    await signIn(p, PASSWORD);
+    const d3b = await (await answer).json();
+    const want = d3b.redirect_to || ('/' + String(d3b.home_page || '').replace(/^\/+/, ''));
+    const got = new URL((await nav3b).url()).pathname;
+    check('3b lands on the user\'s home page', got === want, `got ${got}, answer ${JSON.stringify({redirect_to: d3b.redirect_to, home_page: d3b.home_page})}`);
+    await ctx.close(); open.pop();
+
     // 4. redirect-to another host is never followed.
     ({ctx, p} = await fresh()); open.push(ctx);
     const outside = [];
