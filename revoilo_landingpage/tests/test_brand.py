@@ -7,7 +7,7 @@ from revoilo_landingpage import install
 
 WS, SS, NB = "Website Settings", "System Settings", "Navbar Settings"
 FIELDS = {
-	WS: ("app_name", "app_logo", "favicon", "splash_image", "disable_signup"),
+	WS: ("app_name", "app_logo", "favicon", "splash_image", "disable_signup", "footer_powered"),
 	SS: ("app_name", "disable_standard_email_footer", "login_with_email_link"),
 	NB: ("app_logo",),
 }
@@ -38,8 +38,7 @@ class TestBrand(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_single_value(WS, "splash_image"), install.ICON)
 		self.assertEqual(frappe.db.get_single_value(SS, "app_name"), "Revoilo")
 		self.assertEqual(frappe.db.get_single_value(NB, "app_logo"), install.ICON)
-		self.assertTrue(int(frappe.db.get_default("disable_standard_email_footer") or 0))
-		self.assertTrue(frappe.db.get_single_value(SS, "disable_standard_email_footer"))
+		self.assertEqual(frappe.db.get_single_value(WS, "footer_powered"), "Revoilo")
 
 	def test_keeps_team_choices(self):
 		frappe.db.set_single_value(WS, {"favicon": "/files/our.ico", "app_name": "Revoilo KSA", "splash_image": "/files/splash.png"})
@@ -60,3 +59,30 @@ class TestBrand(IntegrationTestCase):
 		install.ensure_brand()
 		self.assertEqual(frappe.db.get_single_value(WS, "disable_signup"), 1)
 		self.assertEqual(frappe.db.get_single_value(SS, "login_with_email_link"), 0)
+
+	def test_keeps_team_footer_text(self):
+		frappe.db.set_single_value(WS, "footer_powered", "© Revoilo Ltd")
+		install.ensure_brand()
+		self.assertEqual(frappe.db.get_single_value(WS, "footer_powered"), "© Revoilo Ltd")
+
+	def test_email_footer_is_switched_off_once_not_on_every_migrate(self):
+		# Install (and a one-time patch for existing sites) switch the ERPNext email footer off ...
+		frappe.db.set_single_value(SS, "disable_standard_email_footer", 0)
+		frappe.db.set_default("disable_standard_email_footer", 0)
+		install.disable_erpnext_email_footer()
+		self.assertTrue(int(frappe.db.get_default("disable_standard_email_footer") or 0))
+		self.assertTrue(frappe.db.get_single_value(SS, "disable_standard_email_footer"))
+		# ... but a later migrate leaves the team's choice alone.
+		frappe.db.set_single_value(SS, "disable_standard_email_footer", 0)
+		frappe.db.set_default("disable_standard_email_footer", 0)
+		install.after_migrate()
+		self.assertFalse(int(frappe.db.get_default("disable_standard_email_footer") or 0))
+
+	def test_patch_switches_email_footer_off(self):
+		from revoilo_landingpage.patches import disable_erpnext_email_footer
+
+		frappe.db.set_default("disable_standard_email_footer", 0)
+		disable_erpnext_email_footer.execute()
+		self.assertTrue(int(frappe.db.get_default("disable_standard_email_footer") or 0))
+		patches = (Path(__file__).parents[1] / "patches.txt").read_text()
+		self.assertIn("revoilo_landingpage.patches.disable_erpnext_email_footer", patches)

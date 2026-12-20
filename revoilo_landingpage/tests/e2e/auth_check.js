@@ -104,6 +104,41 @@ async (page) => {
       if (path === '/login') await p.screenshot({path: `${SHOTS}/auth-login-ar-375.png`});
     }
     check('7 phone width 375', widths.every(w => w === 375), widths.join(','));
+    await ctx.close(); open.pop();
+
+    // 8. Two-factor answers (faked, as 2FA is off on the site): text in the page's language, and a way back.
+    ({ctx, p} = await fresh()); open.push(ctx);
+    let answers = [];
+    await p.route('**/api/method/login', route => {
+      const [status, body] = answers.shift();
+      route.fulfill({status, contentType: 'application/json', body: JSON.stringify(body)});
+    });
+    const attempt = async (...list) => {
+      answers = list;
+      await p.goto(BASE + '/login', {waitUntil: 'load'});
+      await p.fill('#login-email', 'x@example.com'); await p.fill('#login-password', 'whatever-1');
+      await p.click('#login-form button[type=submit]');
+      await p.waitForTimeout(300);
+    };
+    const visible = async () => (await p.locator('[data-view]:visible').getAttribute('data-view'));
+    await attempt([200, {verification: {method: 'OTP App', setup: true}, tmp_id: 't1'}]);
+    const a8 = [await visible(), await p.locator('#code-lead').innerText()];
+    await attempt([200, {verification: {method: 'SMS', setup: false, prompt: false}, tmp_id: 't2'}]);
+    const b8 = [await visible(), await msg(p)];
+    await attempt([200, {verification: {method: 'OTP App', setup: false}, tmp_id: 't3'}]);
+    const c8 = [await visible(), await msg(p)];
+    await attempt([200, {verification: {method: 'Email', setup: true, prompt: 'Verification code has been sent to your registered email address.'}, tmp_id: 't4'}]);
+    const d8 = [await visible(), await p.locator('#code-lead').innerText()];
+    answers = [[500, {exc_type: 'ExpiredLoginException'}]];
+    await p.fill('#code-input', '123456'); await p.click('#code-form button[type=submit]');
+    await p.waitForTimeout(300);
+    const e8 = [await visible(), await msg(p)];
+    const ok8 = a8[0] === 'code' && a8[1] === 'أدخل الرمز الظاهر في تطبيق المصادقة.'
+      && b8[0] === 'login' && b8[1] === 'تعذّر إرسال رمز التحقق. حاول مرة أخرى أو تواصل مع مسؤول النظام.'
+      && c8[0] === 'login' && c8[1] === 'التحقق بخطوتين غير مُعدّ لحسابك. تواصل مع مسؤول النظام.'
+      && d8[0] === 'code' && d8[1] === 'أرسلنا رمز التحقق إلى بريدك الإلكتروني.'
+      && e8[0] === 'login' && e8[1] === 'انتهت مهلة تسجيل الدخول. سجّل الدخول مرة أخرى.';
+    check('8 two-factor answers', ok8, JSON.stringify([a8, b8, c8, d8, e8]));
   } catch (e) {
     check('script', false, String(e).slice(0, 300));
   } finally {

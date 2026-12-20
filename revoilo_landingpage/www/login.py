@@ -1,7 +1,7 @@
 """Revoilo team sign-in. Replaces Frappe's /login (same route; this app's page wins over Frappe's).
 
-The page signs in through Frappe's own endpoints (/api/method/login, user.reset_password), so passwords,
-two-factor codes, rate limits and expired passwords behave exactly as in Frappe.
+Sign-in only (user's decision): no forgot-password, no sign-up. The page signs in through Frappe's own
+/api/method/login, so passwords, two-factor codes, rate limits and expired passwords behave as in Frappe.
 """
 
 import frappe
@@ -17,6 +17,8 @@ no_cache = 1
 def get_context(context):
 	args = frappe.local.request.args if frappe.local.request else {}
 	redirect_to = sanitize_redirect(args.get("redirect-to"))
+	if _path_only(redirect_to).split("?", 1)[0].rstrip("/") in ("/login", "/login.html"):
+		redirect_to = None  # back to the sign-in page itself: would loop for a signed-in user
 
 	# A signed-in user is sent on, as Frappe's login page does.
 	if frappe.session.user != "Guest":

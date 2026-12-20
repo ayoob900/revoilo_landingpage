@@ -52,10 +52,15 @@
     const d = res.json || {};
     if (res.status === 200) {
       if (d.verification && d.message !== 'Logged In') {
+        const v = d.verification;
+        // No code on its way: the app isn't set up, or sending failed. Stay on sign-in and say so.
+        if (!v.setup) { show('login'); AU.say(loginMsg, v.method === 'OTP App' ? T.code_no_setup : T.code_not_sent); return; }
         tmpId = d.tmp_id || '';
         document.cookie = 'tmp_id=' + encodeURIComponent(tmpId) + '; path=/; SameSite=Lax';
-        const prompt = d.verification.prompt;
-        if (prompt) document.getElementById('code-lead').textContent = String(prompt).replace(/<[^>]+>/g, '');
+        // Our own text in the page's language (the server's prompt can be English).
+        document.getElementById('code-lead').textContent =
+          v.method === 'OTP App' ? T.code_app : v.method === 'SMS' ? T.code_sms : T.code_email;
+        codeForm.reset();
         show('code');
         return;
       }
@@ -64,7 +69,10 @@
       if (d.message === 'No App') { go(d.redirect_to, REDIRECT, d.home_page); return; }
       AU.say(msgEl, T.error); return;
     }
-    if (res.status === 401) { AU.say(msgEl, msgEl.id === 'code-msg' ? T.bad_code : T.bad_login); return; }
+    const onCode = msgEl.id === 'code-msg';
+    if (res.status === 401) { AU.say(msgEl, onCode ? T.bad_code : T.bad_login); return; }
+    // Any other failure on the code step (e.g. the sign-in timed out): trying the code again can't work.
+    if (onCode && res.status !== 429) { show('login'); AU.say(loginMsg, T.code_expired); return; }
     if (res.status === 429) { AU.say(msgEl, T.too_many); return; }
     AU.say(msgEl, T.error);
   }

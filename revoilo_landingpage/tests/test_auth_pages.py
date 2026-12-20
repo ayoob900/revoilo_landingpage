@@ -64,6 +64,25 @@ class TestLoginPage(AuthPageCase):
 		self.assertEqual(status, 200)
 		self.assertRevoiloOnly(html)
 
+	def test_signed_in_redirect_to_login_does_not_loop(self):
+		status, _, headers = _page("/login", "redirect-to=/login", user="Administrator")
+		self.assertIn(status, (301, 302, 303, 307))
+		self.assertFalse(headers.get("Location", "").rstrip("/").endswith("/login"), headers.get("Location"))
+
+	def test_frappe_pages_have_no_built_on_frappe_footer(self):
+		# The footer Frappe's own web pages render, built from this site's real settings.
+		from frappe.website.doctype.website_settings.website_settings import get_website_settings
+
+		from revoilo_landingpage import install
+
+		install.ensure_brand()
+		frappe.clear_cache()
+		footer = frappe.render_template("templates/includes/footer/footer_info.html", get_website_settings())
+		self.assertIn("Revoilo", footer)
+		# Frappe's text is "Built on Frappe"; with ERPNext installed it is "Powered by ERPNext".
+		for word in ("built on", "powered by", "frappe", "erpnext"):
+			self.assertNotIn(word, footer.lower())
+
 	def test_signed_in_user_is_forwarded(self):
 		status, _, headers = _page("/login", user="Administrator")
 		self.assertIn(status, (301, 302, 303, 307))

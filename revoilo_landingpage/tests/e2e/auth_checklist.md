@@ -18,3 +18,6 @@ Checks:
 5. `#forgot`, `#signup` and `/update-password` all end on the sign-in form; no forgot or sign-up links.
 6. 404 page: Arabic, and English for `/en/...` addresses, status 404.
 7. Phone width 375 px: nothing wider than the screen.
+8. Two-factor answers (faked with Playwright routes, since 2FA is off): app code → code step with Arabic text;
+   code not sent / authenticator not set up → stays on sign-in with a message; emailed code → code step; session
+   expired on the code step → back to sign-in with "sign in again".
