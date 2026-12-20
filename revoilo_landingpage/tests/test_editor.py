@@ -24,7 +24,7 @@ class TestEditor(IntegrationTestCase):
 		super().setUpClass()
 		if not frappe.db.exists("User", WEB_USER):
 			frappe.get_doc(
-				{"doctype": "User", "email": WEB_USER, "first_name": "Web", "user_type": "Website User"}
+				{"doctype": "User", "email": WEB_USER, "first_name": "Web", "user_type": "Website User", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 
 	def setUp(self):
