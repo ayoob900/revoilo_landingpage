@@ -199,7 +199,7 @@
  "footer.contact": "Contact",
  "footer.lang_switch": "العربية",
  "demo.msg_busy": "Sending…",
- "demo.msg_fail": "We could not send your request. Please try again, or email ayoub.revoilo@gmail.com",
- "demo.msg_many": "Too many requests. Please try again in an hour, or email ayoub.revoilo@gmail.com",
+ "demo.msg_fail": "We could not send your request. Please try again, or email support@revoilo.com",
+ "demo.msg_many": "Too many requests. Please try again in an hour, or email support@revoilo.com",
  "nav.menu": "Menu"
 }

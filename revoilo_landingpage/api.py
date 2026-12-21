@@ -9,7 +9,7 @@ from frappe.utils import cint, escape_html, validate_email_address
 from revoilo_landingpage import leads
 
 # Who receives demo requests. Override per site with `demo_request_recipients` in site_config.json.
-DEFAULT_RECIPIENTS = ["ayoub.revoilo@gmail.com"]
+DEFAULT_RECIPIENTS = ["support@revoilo.com"]
 
 TEAM_SIZES = {"1-5", "6-20", "21+"}
 PLANS = {"undecided", "starter", "growth", "enterprise"}

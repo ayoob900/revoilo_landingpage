@@ -105,7 +105,7 @@ class TestRender(IntegrationTestCase):
 
 	def test_legal_email_is_linked(self):
 		_, html = _html("/en/privacy")
-		self.assertIn('<a href="mailto:ayoub.revoilo@gmail.com"', html)
+		self.assertIn('<a href="mailto:support@revoilo.com"', html)
 
 	def test_social_icons(self):
 		_, html = _html("/")

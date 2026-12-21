@@ -9,7 +9,7 @@ from markupsafe import Markup, escape
 
 from revoilo_landingpage.content import store
 
-CONTACT_EMAIL = "ayoub.revoilo@gmail.com"
+CONTACT_EMAIL = "support@revoilo.com"
 FONTS = {"ar": "'IBM Plex Sans Arabic', Tahoma, sans-serif", "en": "Inter, system-ui, sans-serif"}
 SWITCH_FONTS = {"ar": "'IBM Plex Sans Arabic', sans-serif", "en": "Inter, sans-serif"}
 SOCIAL_LABELS = (("linkedin", "LinkedIn"), ("x", "X"), ("instagram", "Instagram"), ("tiktok", "TikTok"))

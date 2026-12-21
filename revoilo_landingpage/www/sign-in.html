@@ -52,7 +52,7 @@ a{color:#7357EF;text-decoration:none}a:hover{color:#5135C1}
 </div>
 </main>
 <script>{const f=document.getElementById('signIn'),err=document.getElementById('signInErr'),box=document.getElementById('signInChoose'),list=document.getElementById('signInCompanies'),btn=f.querySelector('button[type=submit]'),label=btn.textContent;
-const M={"invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو أن مساحة العمل غير متاحة مؤقتًا. تحقّق منهما، أو انتظر بضع دقائق ثم حاول مرة أخرى.", "unavailable": "تعذّر الوصول إلى مساحة عمل شركتك. حاول مرة أخرى بعد قليل.", "many": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", "fail": "تعذّر تسجيل الدخول الآن. حاول مرة أخرى، أو راسلنا على ayoub.revoilo@gmail.com", "busy": "جارٍ التحقق…", "go": "جارٍ تحويلك…"};
+const M={"invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو أن مساحة العمل غير متاحة مؤقتًا. تحقّق منهما، أو انتظر بضع دقائق ثم حاول مرة أخرى.", "unavailable": "تعذّر الوصول إلى مساحة عمل شركتك. حاول مرة أخرى بعد قليل.", "many": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", "fail": "تعذّر تسجيل الدخول الآن. حاول مرة أخرى، أو راسلنا على support@revoilo.com", "busy": "جارٍ التحقق…", "go": "جارٍ تحويلك…"};
 const show=m=>{err.textContent=m;err.hidden=false};
 async function go(company){err.hidden=true;btn.disabled=true;btn.textContent=M.busy;
 const body=new URLSearchParams({email:f.email.value,password:f.password.value});if(company)body.set('company',company);
@@ -70,7 +70,7 @@ document.getElementById('signInBack').onclick=()=>{box.hidden=true;f.hidden=fals
 <footer style="border-top: 1px solid #EEF0F5">
 <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #606575">
 <div style="display: flex; align-items: center; gap: 16px"><img src="/assets/revoilo_landingpage/images/logo.png" alt="Revoilo" style="height: 28px; width: auto"><span>© 2026 ريفويلو. جميع الحقوق محفوظة.</span></div>
-<nav aria-label="روابط التذييل" style="display: flex; gap: 20px; flex-wrap: wrap"><a href="/privacy" style="color: #606575">سياسة الخصوصية</a><a href="/terms" style="color: #606575">الشروط والأحكام</a><a href="mailto:ayoub.revoilo@gmail.com" style="color: #606575">تواصل معنا</a></nav>
+<nav aria-label="روابط التذييل" style="display: flex; gap: 20px; flex-wrap: wrap"><a href="/privacy" style="color: #606575">سياسة الخصوصية</a><a href="/terms" style="color: #606575">الشروط والأحكام</a><a href="mailto:support@revoilo.com" style="color: #606575">تواصل معنا</a></nav>
 </div>
 </footer>
 </div>
